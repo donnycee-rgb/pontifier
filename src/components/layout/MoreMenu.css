@@ -1,0 +1,39 @@
+/* Phones only; on desktop the sidebar does this job */
+.more-menu { display: none; position: relative; }
+
+@media (max-width: 899px) {
+  .more-menu { display: block; }
+  .more-menu-trigger {
+    display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 8px 0 4px;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink-2);
+  }
+  .more-menu-avatar {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--ink); color: var(--ink-inv); font-size: 0.78rem; font-weight: 650;
+  }
+  .more-menu-chevron { transition: transform 0.15s var(--ease); }
+  .more-menu-chevron.is-open { transform: rotate(180deg); }
+
+  .more-menu-panel {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 70;
+    width: min(260px, calc(100vw - 1.5rem)); padding: 0.4rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(17, 19, 24, 0.16);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .more-menu-user { padding: 0.6rem 0.7rem 0.7rem; border-bottom: 1px solid var(--line); margin-bottom: 0.3rem; }
+  .more-menu-user-name { font-weight: 600; font-size: 0.92rem; color: var(--ink); overflow-wrap: anywhere; }
+  .more-menu-user-meta { margin-top: 0.4rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; color: var(--ink-3); }
+  .more-menu-role { text-transform: capitalize; }
+
+  .more-menu-item {
+    display: flex; align-items: center; gap: 0.7rem; width: 100%;
+    padding: 0.7rem 0.7rem; border-radius: var(--radius-sm); border: none; background: transparent;
+    color: var(--ink-2); font-size: 0.92rem; font-weight: 500; text-align: left;
+  }
+  .more-menu-item:hover { background: var(--surface-2); color: var(--ink); }
+  .more-menu-item.active { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+  .more-menu-install { padding: 0 0.4rem; }
+  .more-menu-install:not(:empty) { margin: 0.2rem 0; }
+  .more-menu-logout { margin-top: 0.3rem; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-sm) var(--radius-sm); padding-top: 0.85rem; color: var(--ink-3); }
+}

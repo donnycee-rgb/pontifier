@@ -1,19 +1,22 @@
-import { Menu } from "lucide-react";
 import { SyncStatus } from "./SyncStatus";
 import { InstallButton } from "./InstallButton";
+import { MoreMenu } from "./MoreMenu";
+import { BrandMark } from "../ui/BrandMark";
 import "./TopBar.css";
 
-export function TopBar({ onMenuClick, title }) {
+export function TopBar({ title }) {
   return (
     <header className="topbar">
-      <button type="button" className="topbar-menu" onClick={onMenuClick} aria-label="Open menu">
-        <Menu size={22} />
-      </button>
+      <BrandMark size={28} className="topbar-brand" />
       {title ? <h1 className="topbar-title">{title}</h1> : null}
       <span className="topbar-context">Javas Abich · Campaign Lead</span>
       <div className="topbar-tools">
         <SyncStatus />
-        <InstallButton />
+        {/* On phones the install button moves into the dropdown */}
+        <span className="topbar-install">
+          <InstallButton />
+        </span>
+        <MoreMenu />
       </div>
     </header>
   );
