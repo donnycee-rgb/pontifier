@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import "./Modal.css";
 
@@ -12,7 +13,9 @@ export function Modal({ open, onClose, title, children, wide }) {
 
   if (!open) return null;
 
-  return (
+  // Rendered at the top of the page (document.body), so the page's entrance animation
+  // cannot trap it inside the page area.
+  return createPortal(
     <div className="ui-modal-backdrop" role="presentation" onClick={onClose}>
       <div
         className={`ui-modal ${wide ? "ui-modal--wide" : ""}`}
@@ -31,6 +34,7 @@ export function Modal({ open, onClose, title, children, wide }) {
         </div>
         <div className="ui-modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
