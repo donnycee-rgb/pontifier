@@ -4,6 +4,7 @@ import { useAuth } from "./AuthContext";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { Button } from "../../components/ui/Button";
 import { passwordStrength } from "../../utils/helpers";
+import { describeApiError } from "../../utils/apiError";
 import { changePasswordRequest } from "../../services/auth.service.js";
 import "./ChangePasswordPage.css";
 
@@ -13,7 +14,7 @@ export function ChangePasswordPage() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   if (ready && !isAuthenticated) {
@@ -28,9 +29,9 @@ export function ChangePasswordPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError("");
+    setError(null);
     if (next !== confirm) {
-      setError("New password and confirmation do not match.");
+      setError({ title: "New password and confirmation do not match.", lines: [] });
       return;
     }
     setLoading(true);
@@ -40,7 +41,7 @@ export function ChangePasswordPage() {
       updateUser({ is_first_login: false });
       navigate(user?.role === "admin" ? "/dashboard" : "/register", { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || err.message || "Could not update password");
+      setError(describeApiError(err));
     } finally {
       setLoading(false);
     }
@@ -72,7 +73,18 @@ export function ChangePasswordPage() {
             </span>
           </div>
           <PasswordInput label="Confirm new password" name="confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
-          {error ? <p className="change-pw-error">{error}</p> : null}
+          {error ? (
+            <div className="change-pw-error" role="alert">
+              <strong>{error.title}</strong>
+              {error.lines.length ? (
+                <ul style={{ margin: "0.35rem 0 0", paddingLeft: "1.1rem" }}>
+                  {error.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
           <Button type="submit" className="change-pw-submit" disabled={loading}>
             {loading ? "Saving" : "Update password and continue"}
           </Button>
