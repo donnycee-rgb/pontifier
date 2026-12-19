@@ -1,0 +1,37 @@
+.call-log { display: flex; flex-direction: column; gap: 1.1rem; }
+.call-log-sub { margin: 0; font-size: 0.8rem; color: var(--ink-3); }
+
+.call-log-outcomes {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem;
+}
+.call-log-outcome {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem;
+  padding: 0.75rem 0.85rem; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.call-log-outcome:hover { border-color: #bfc5cf; transform: translateY(-1px); }
+.call-log-outcome:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.call-log-outcome.is-active {
+  border-color: var(--ink); box-shadow: 0 0 0 3px rgba(17, 19, 24, 0.08);
+}
+.call-log-outcome-label { font-weight: 600; font-size: 0.9rem; color: var(--ink); }
+.call-log-outcome-hint { font-size: 0.75rem; color: var(--ink-3); }
+
+.call-log-field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; font-weight: 550; color: var(--ink-2); }
+.call-log-field textarea,
+.call-log-field input {
+  font: inherit; font-size: 0.9rem; font-weight: 400; color: var(--ink);
+  padding: 0.6rem 0.8rem; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+}
+.call-log-field textarea { resize: vertical; }
+.call-log-field textarea:focus,
+.call-log-field input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(17, 19, 24, 0.08); }
+.call-log-hint { font-size: 0.75rem; font-weight: 400; color: var(--ink-3); }
+
+.call-log-actions { display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
+
+@media (max-width: 520px) {
+  .call-log-outcomes { grid-template-columns: 1fr; }
+}

@@ -7,16 +7,10 @@ import { delegateStatusLabel } from "../../utils/statusFormat";
 import { useRealtime } from "../../hooks/useRealtime";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
+import { CallLogDialog } from "./CallLogDialog";
 import "./CallList.css";
 
 const SHOW_LIMIT = 50;
-
-const OUTCOMES = [
-  { value: "confirmed", label: "Confirmed" },
-  { value: "soft_yes", label: "Soft yes" },
-  { value: "no_response", label: "No response" },
-  { value: "rejected", label: "Rejected" },
-];
 
 function statusVariant(s) {
   if (s === "confirmed") return "success";
@@ -34,6 +28,7 @@ export function CallListPage() {
   const [busyId, setBusyId] = useState(null);
   const [doneIds, setDoneIds] = useState(() => new Set()); // logged offline, hidden until synced
   const [followUps, setFollowUps] = useState({}); // draft dates per delegate
+  const [logging, setLogging] = useState(null); // delegate whose call dialog is open
   const today = todayYmd();
 
   const load = useCallback(async () => {
@@ -62,7 +57,7 @@ export function CallListPage() {
   );
   const items = ranked.slice(0, SHOW_LIMIT);
 
-  async function handleOutcome(delegate, outcome) {
+  async function handleLogCall(delegate, { outcome, notes, followUp }) {
     setBusyId(delegate.id);
     setError("");
     setNotice("");
@@ -72,17 +67,25 @@ export function CallListPage() {
         contact_date: today,
         was_contacted: true,
         outcome,
-        notes: null,
+        notes,
       });
+      setLogging(null);
       if (result.queued) {
         setDoneIds((s) => new Set(s).add(delegate.id));
-        setNotice(`Saved offline: ${delegate.name}. It will sync when you are back online.`);
-      } else {
-        setNotice(`Logged: ${delegate.name}`);
-        await load();
+        setNotice(
+          `Saved offline: ${delegate.name}. The follow-up date was not saved. Set it again when you are back online.`
+        );
+        return;
       }
+      if (followUp && followUp !== (delegate.next_follow_up || null)) {
+        await setFollowUpDate(delegate.id, followUp);
+      }
+      setNotice(
+        `Logged: ${delegate.name}${followUp ? `. Follow up on ${formatDateOnly(followUp)}` : ""}`
+      );
+      await load();
     } catch (e) {
-      setError(e.message || "Could not save the contact");
+      setError(e.message || "Could not save the call");
     } finally {
       setBusyId(null);
     }
@@ -174,20 +177,12 @@ export function CallListPage() {
             </div>
 
             <div className="call-card-actions">
-              <label className="call-card-field">
-                <span className="mono">Outcome</span>
-                <select
-                  className="call-card-select"
-                  value=""
-                  disabled={busyId === d.id}
-                  onChange={(e) => e.target.value && handleOutcome(d, e.target.value)}
-                >
-                  <option value="">Log a call…</option>
-                  {OUTCOMES.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
-              </label>
+              <div className="call-card-field">
+                <span className="mono">Call</span>
+                <Button type="button" onClick={() => setLogging(d)} disabled={busyId === d.id}>
+                  Log a call
+                </Button>
+              </div>
 
               <div className="call-card-field">
                 <span className="mono">Follow up on</span>
@@ -213,6 +208,17 @@ export function CallListPage() {
           </article>
         ))}
       </div>
+
+      {logging ? (
+        <CallLogDialog
+          key={logging.id}
+          delegate={logging}
+          today={today}
+          saving={busyId === logging.id}
+          onClose={() => setLogging(null)}
+          onSave={(values) => handleLogCall(logging, values)}
+        />
+      ) : null}
     </div>
   );
 }
