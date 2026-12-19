@@ -45,3 +45,17 @@ export function persistSession(accessToken, refreshToken) {
     setRefreshToken(refreshToken);
   }
 }
+
+// Invite links: check the link, then accept it with a new password
+export async function fetchInvite(token) {
+  const res = await api.get(`/auth/invite/${encodeURIComponent(token)}`);
+  return unwrap(res);
+}
+
+export async function acceptInvite(token, newPassword, confirmNewPassword) {
+  const res = await api.post(`/auth/invite/${encodeURIComponent(token)}`, {
+    new_password: newPassword,
+    confirm_new_password: confirmNewPassword,
+  });
+  return unwrap(res);
+}

@@ -17,6 +17,7 @@ export function LoginPage() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pwNotice, setPwNotice] = useState(false);
 
   if (ready && isAuthenticated && user && !user.is_first_login) {
     const dest =
@@ -94,6 +95,16 @@ export function LoginPage() {
               {loading ? "Signing in" : "Login"}
             </Button>
           </form>
+
+          {/* Placeholder: the change-password flow from this page is wired up in the next phase */}
+          <Button type="button" variant="ghost" className="login-change-pw" onClick={() => setPwNotice(true)}>
+            Change password
+          </Button>
+          {pwNotice ? (
+            <p className="login-notice" role="status">
+              Changing your password from this page is coming soon. For now, ask the campaign admin.
+            </p>
+          ) : null}
 
           <p className="login-hint mono">JKUSA 2027 · Team access only</p>
         </div>

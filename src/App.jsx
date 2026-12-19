@@ -7,6 +7,9 @@ import { LandingPage } from "./features/landing/LandingPage";
 import { startOutboxSync } from "./services/outbox.js";
 
 // Pages load on demand so the first visit only downloads the landing and login code.
+const InvitePage = lazy(() =>
+  import("./features/auth/InvitePage").then((m) => ({ default: m.InvitePage }))
+);
 const ChangePasswordPage = lazy(() =>
   import("./features/auth/ChangePasswordPage").then((m) => ({ default: m.ChangePasswordPage }))
 );
@@ -43,6 +46,7 @@ function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/invite/:token" element={<InvitePage />} />
             <Route element={<ProtectedLayout />}>
               <Route path="/change-password" element={<ChangePasswordPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />

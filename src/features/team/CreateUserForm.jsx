@@ -11,8 +11,8 @@ export function CreateUserForm({ onCreated, onCancel }) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("team_member");
   const [collegeId, setCollegeId] = useState("");
-  const [tempPassword, setTempPassword] = useState(null);
-  const [createdUser, setCreatedUser] = useState(null);
+  const [invite, setInvite] = useState(null); // { url, expires, user } once the account exists
+  const [copied, setCopied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -39,8 +39,7 @@ export function CreateUserForm({ onCreated, onCancel }) {
         college_id: role === "college_manager" ? Number(collegeId) : undefined,
       };
       const data = await createUser(body);
-      setTempPassword(data.temporary_password);
-      setCreatedUser(data.user);
+      setInvite({ url: data.invite_url, expires: data.invite_expires_at, user: data.user });
     } catch (err) {
       setError(err.message || "Failed to create user");
     } finally {
@@ -48,23 +47,40 @@ export function CreateUserForm({ onCreated, onCancel }) {
     }
   }
 
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(invite.url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setError("Could not copy automatically. Select the link and copy it manually.");
+    }
+  }
+
   function handleDone() {
-    if (createdUser) onCreated(createdUser);
+    if (invite?.user) onCreated(invite.user);
     onCancel();
   }
 
   return (
     <div className="create-user">
-      {tempPassword && createdUser ? (
+      {invite ? (
         <div className="create-user-done">
-          <p className="create-user-done-title">Account created</p>
+          <p className="create-user-done-title">Invite ready for {invite.user?.name || "the new member"}</p>
           <p className="create-user-done-text">
-            Share this temporary password with the user once. It will not be shown again after you close this dialog.
+            Send this link to the new member. They set their own password through it. The link works once and expires
+            {invite.expires ? ` on ${new Date(invite.expires).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}` : " in 7 days"}.
           </p>
-          <div className="create-user-pw mono">{tempPassword}</div>
-          <Button type="button" onClick={handleDone}>
-            Done
-          </Button>
+          <div className="create-user-link mono">{invite.url}</div>
+          <div className="create-user-actions">
+            <Button type="button" variant="secondary" onClick={copyLink}>
+              {copied ? "Copied" : "Copy link"}
+            </Button>
+            <Button type="button" onClick={handleDone}>
+              Done
+            </Button>
+          </div>
+          {error ? <p className="login-error">{error}</p> : null}
         </div>
       ) : (
         <form className="create-user-form" onSubmit={handleSubmit}>
@@ -98,7 +114,7 @@ export function CreateUserForm({ onCreated, onCancel }) {
           ) : null}
           <div className="create-user-actions">
             <Button type="submit" disabled={submitting}>
-              {submitting ? "Creating" : "Create user"}
+              {submitting ? "Creating" : "Create invite"}
             </Button>
             <Button type="button" variant="ghost" onClick={onCancel} disabled={submitting}>
               Cancel
