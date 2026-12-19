@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { setFollowUpDate } from "../../services/delegates.service.js";
-import { useDelegatesQuery, DELEGATES_KEY } from "../../hooks/useDelegatesQuery";
+import { useDelegatesQuery, DELEGATES_KEY, patchDelegateRow } from "../../hooks/useDelegatesQuery";
 import { submitContact, flushOutbox, getPendingCount, subscribeOutbox } from "../../services/outbox.js";
 import { buildCallList } from "../../utils/priority";
 import { todayYmd, formatDateOnly } from "../../utils/helpers";
@@ -91,6 +91,7 @@ export function CallListPage() {
     setError("");
     try {
       await setFollowUpDate(delegate.id, value);
+      patchDelegateRow(queryClient, { id: delegate.id, next_follow_up: value });
       setFollowUps((f) => {
         const next = { ...f };
         delete next[delegate.id];

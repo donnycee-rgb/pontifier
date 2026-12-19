@@ -11,7 +11,7 @@ import {
 import { fetchColleges } from "../../services/colleges.service.js";
 import { todayYmd } from "../../utils/helpers";
 import { useRealtime } from "../../hooks/useRealtime";
-import { useDelegatesQuery, DELEGATES_KEY } from "../../hooks/useDelegatesQuery";
+import { useDelegatesQuery, DELEGATES_KEY, patchDelegateRow } from "../../hooks/useDelegatesQuery";
 import { DelegateList } from "./DelegateList";
 import { DelegatePanel } from "./DelegatePanel";
 import { DelegateForm } from "./DelegateForm";
@@ -283,7 +283,11 @@ export function DelegatesPage() {
         onClose={() => setSelected(null)}
         delegateSummary={selected}
         user={user}
-        onUpdated={refresh}
+        onUpdated={(patch) => {
+          // Change the row now, then refresh in the background to pick up anything else (such as assignees)
+          if (patch?.id) patchDelegateRow(queryClient, patch);
+          refresh();
+        }}
       />
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="New delegate">

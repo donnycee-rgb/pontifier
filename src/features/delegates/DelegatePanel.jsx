@@ -67,19 +67,20 @@ export function DelegatePanel({ open, onClose, delegateSummary, user, onUpdated 
   async function saveNotes() {
     if (!delegate) return;
     await patchDelegate(delegate.id, { notes: note });
-    onUpdated?.();
+    onUpdated?.({ id: delegate.id, notes: note });
   }
 
   async function saveFollowUp() {
     if (!delegate) return;
-    await setFollowUpDate(delegate.id, followUp || null);
-    onUpdated?.();
+    const value = followUp || null;
+    await setFollowUpDate(delegate.id, value);
+    onUpdated?.({ id: delegate.id, next_follow_up: value });
   }
 
   async function saveStatus() {
     if (!delegate || !status) return;
     await updateDelegateStatus(delegate.id, status, null);
-    onUpdated?.();
+    onUpdated?.({ id: delegate.id, status });
     onClose();
   }
 
