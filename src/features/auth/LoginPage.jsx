@@ -57,7 +57,7 @@ export function LoginPage() {
       <div className="login-card-wrap">
         <div className="login-card">
           <h1 className="login-title">Campaign HQ</h1>
-          <p className="login-sub">Javaas Abich</p>
+          <p className="login-sub">Javas Abich</p>
           <p className="login-slogan mono">Arete in Action</p>
 
           <form className="login-form" onSubmit={handleSubmit}>
@@ -95,9 +95,7 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <p className="login-hint mono">
-            JKUSA 2026 · Seeded admin: admin@campaign.com (password in server seed.sql)
-          </p>
+          <p className="login-hint mono">JKUSA 2027 · Team access only</p>
         </div>
       </div>
     </div>

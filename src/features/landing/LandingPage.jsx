@@ -20,18 +20,26 @@ function useInView(threshold = 0.15) {
   return [ref, inView];
 }
 
+// What a new member can expect. Deliberately no policy: the manifesto is not out yet.
+const STEPS = [
+  "Tell your college lead you are in. They will point you to the delegates in your college.",
+  "The campaign admin creates your account. You set your own password the first time you log in.",
+  "Join the first team briefing. The date is confirmed by the team before it is announced.",
+  "Start with a call list. Every person you reach is logged, so the next person knows where things stand.",
+];
+
 const TEAM = [
-  "Every delegate who opened a door",
-  "Every team member who made a call",
-  "Every college that believed in the vision",
-  "Every voice that stood with Arete",
+  "Every delegate who opens a door for us",
+  "Every new member who picks up the phone",
+  "Every college still finding its voice",
+  "Every person who stands with Arete in Action",
 ];
 
 const STATS = [
-  { value: "136+", label: "Delegates engaged" },
-  { value: "5", label: "Colleges reached" },
-  { value: "Weeks", label: "of dedication" },
-  { value: "1", label: "unified vision" },
+  { value: "136+", label: "Delegates engaged in 2026" },
+  { value: "5", label: "Colleges reached in 2026" },
+  { value: "2027", label: "Elections ahead" },
+  { value: "1", label: "Standard: Arete" },
 ];
 
 export function LandingPage() {
@@ -39,9 +47,10 @@ export function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [heroRef, heroIn] = useInView(0.05);
   const [statsRef, statsIn] = useInView(0.2);
-  const [gratRef, gratIn] = useInView(0.15);
+  const [welcomeRef, welcomeIn] = useInView(0.15);
   const [teamRef, teamIn] = useInView(0.15);
-  const [journeyRef, journeyIn] = useInView(0.15);
+  const [manifestoRef, manifestoIn] = useInView(0.15);
+  const [joinRef, joinIn] = useInView(0.15);
   const [closeRef, closeIn] = useInView(0.3);
 
   useEffect(() => {
@@ -60,8 +69,9 @@ export function LandingPage() {
             Pontifex <span className="lp-brand-sub">Arete in Action</span>
           </span>
           <nav className="lp-nav-links">
-            <a href="#gratitude">Gratitude</a>
-            <a href="#journey">The journey</a>
+            <a href="#welcome">Welcome</a>
+            <a href="#manifesto">Manifesto</a>
+            <a href="#join">Join</a>
             <Link to="/login" className="lp-btn lp-btn--dark">Team login</Link>
           </nav>
           <button type="button" className="lp-menu-btn" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
@@ -70,8 +80,9 @@ export function LandingPage() {
         </div>
         {menuOpen && (
           <div className="lp-mobile-menu">
-            <a href="#gratitude" onClick={closeMenu}>Gratitude</a>
-            <a href="#journey" onClick={closeMenu}>The journey</a>
+            <a href="#welcome" onClick={closeMenu}>Welcome</a>
+            <a href="#manifesto" onClick={closeMenu}>Manifesto</a>
+            <a href="#join" onClick={closeMenu}>Join</a>
             <Link to="/login" className="lp-btn lp-btn--dark" onClick={closeMenu}>Team login</Link>
           </div>
         )}
@@ -79,16 +90,19 @@ export function LandingPage() {
 
       <section className="lp-hero" ref={heroRef}>
         <div className={`lp-hero-text reveal ${heroIn ? "is-in" : ""}`}>
-          <p className="lp-eyebrow">JKUSA 2026 · Academic Affairs Secretary</p>
+          <p className="lp-eyebrow">JKUSA 2027 · Welcome</p>
           <h1 className="lp-title">
-            Thank <span>you.</span>
+            Welcome, <span>new members.</span>
           </h1>
           <p className="lp-lead">
-            We ran with everything we had.
+            Arete in Action is growing into the 2027 elections.
             <br />
-            Arete in Action — always.
+            Here is where you fit in, and what comes next.
           </p>
-          <a href="#gratitude" className="lp-btn lp-btn--outline">Read our message</a>
+          <div className="lp-hero-actions">
+            <a href="#join" className="lp-btn lp-btn--outline">How to join</a>
+            <a href="#welcome" className="lp-btn lp-btn--ghost">Read the welcome</a>
+          </div>
         </div>
         <div className={`lp-hero-photo reveal ${heroIn ? "is-in" : ""}`}>
           <img src="/images/javas1.jpg" alt="Javas Abich" />
@@ -104,37 +118,37 @@ export function LandingPage() {
         ))}
       </section>
 
-      <section className="lp-gratitude" id="gratitude" ref={gratRef}>
-        <div className={`lp-gratitude-text reveal ${gratIn ? "is-in" : ""}`}>
-          <p className="lp-eyebrow">A message from Javas</p>
+      <section className="lp-gratitude" id="welcome" ref={welcomeRef}>
+        <div className={`lp-gratitude-text reveal ${welcomeIn ? "is-in" : ""}`}>
+          <p className="lp-eyebrow">A welcome from the team</p>
           <h2 className="lp-heading">
-            The campaign is over.
+            You are not joining late.
             <br />
-            <span>The gratitude is not.</span>
+            <span>You are joining the standard.</span>
           </h2>
           <p>
-            To every person who believed in Arete in Action — thank you.
-            Not the kind of thank you that is said in passing, but the kind
-            that is felt deeply and carried forward. You gave this campaign
-            meaning that goes far beyond any election result.
+            Arete in Action started with a simple idea: every student deserves
+            a representative who works for them, answers for them, and keeps
+            showing up. The people who built the 2026 campaign proved that
+            idea can run on real conversations, careful follow-up and a team
+            that shows up when it counts.
           </p>
           <p>
-            We knocked on every door we could find. We made calls at odd hours.
-            We showed up for every college, every delegate, every conversation.
-            That is not nothing. That is everything.
+            You are arriving at a good moment. The 2027 elections are ahead,
+            and the groundwork is already in place: the lists, the calls, the
+            follow-ups and the people who know how each college works.
           </p>
           <p>
-            The outcome did not go our way. But the standard we held ourselves
-            to — the standard of Arete — that does not change with a result.
-            Excellence was never about winning. It was always about how we ran.
+            Learn the system, meet the people, and ask questions early. Nobody
+            is expected to know everything on day one.
           </p>
-          <p className="lp-sign">— Javas Abich</p>
+          <p className="lp-sign">The Pontifex team · Campaign lead: Javas Abich</p>
         </div>
-        <figure className={`lp-gratitude-photo reveal ${gratIn ? "is-in" : ""}`}>
+        <figure className={`lp-gratitude-photo reveal ${welcomeIn ? "is-in" : ""}`}>
           <img src="/images/javas2.jpg" alt="Javas Abich — the campaign journey" />
           <figcaption>
-            <span>The candidate</span>
-            <span>JKUSA 2026</span>
+            <span>Campaign lead</span>
+            <span>JKUSA 2027</span>
           </figcaption>
         </figure>
       </section>
@@ -146,8 +160,8 @@ export function LandingPage() {
             This was never <span>one person.</span>
           </h2>
           <p className="lp-lead">
-            Every number on that dashboard represented a human being who gave
-            their time, their voice, and their trust. This page is for them.
+            Every name on the team list is someone who gave their time, their
+            voice and their trust. New members join that same circle.
           </p>
         </div>
         <div className="lp-team-grid">
@@ -160,33 +174,49 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="lp-journey" id="journey" ref={journeyRef}>
-        <figure className={`lp-journey-photo reveal ${journeyIn ? "is-in" : ""}`}>
+      <section className="lp-journey" id="manifesto" ref={manifestoRef}>
+        <figure className={`lp-journey-photo reveal ${manifestoIn ? "is-in" : ""}`}>
           <img src="/images/javas3.jpg" alt="Javas Abich — Arete in Action campaign" />
           <blockquote>
             <p>Excellence is a discipline, not a destination.</p>
             <cite>— Arete in Action</cite>
           </blockquote>
         </figure>
-        <div className={`lp-journey-text reveal ${journeyIn ? "is-in" : ""}`}>
-          <p className="lp-eyebrow">What we built</p>
+        <div className={`lp-journey-text reveal ${manifestoIn ? "is-in" : ""}`}>
+          <p className="lp-eyebrow">The manifesto</p>
           <h2 className="lp-heading">
-            136 delegates. 5 colleges.
+            Coming soon.
             <br />
-            <span>One standard.</span>
+            <span>We will not guess at it.</span>
           </h2>
           <p>
-            In the weeks of this campaign, the Pontifex team built something
-            real — a system, a network, and a culture of accountability that
-            did not exist before. That infrastructure belongs to every person
-            who contributed to it.
+            The official JKUSA 2027 manifesto is still awaited. Until it is
+            released, this page will not list policies or promises. Anything
+            you read elsewhere about our positions before then is not from the
+            campaign.
           </p>
           <p>
-            The relationships formed across colleges, the conversations had
-            in corridors and lecture halls, the commitment shown by every
-            team member — these are not erased by a result. They are the
-            foundation of what comes next.
+            When the manifesto is ready, it will be published here first, in
+            full. Questions in the meantime are welcome through your college
+            lead.
           </p>
+        </div>
+      </section>
+
+      <section className="lp-team lp-join" id="join" ref={joinRef}>
+        <div className={`lp-team-head reveal ${joinIn ? "is-in" : ""}`}>
+          <p className="lp-eyebrow">Join the team</p>
+          <h2 className="lp-heading">
+            Four steps <span>to get started.</span>
+          </h2>
+        </div>
+        <div className="lp-team-grid">
+          {STEPS.map((line, i) => (
+            <div key={line} className={`lp-team-card reveal ${joinIn ? "is-in" : ""}`} style={{ transitionDelay: `${i * 100}ms` }}>
+              <span className="lp-team-num">{String(i + 1).padStart(2, "0")}</span>
+              <p>{line}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -196,8 +226,8 @@ export function LandingPage() {
             Arete in Action. <span>Always.</span>
           </h2>
           <p>
-            The campaign is complete. The standard lives on.
-            Thank you for every moment of this journey.
+            Welcome to the team. The standard is set, and there is room for
+            you in it.
           </p>
         </div>
       </section>
@@ -206,11 +236,11 @@ export function LandingPage() {
         <div className="lp-footer-inner">
           <div>
             <p className="lp-footer-name">Javas Abich</p>
-            <p className="lp-footer-sub">Arete in Action · JKUSA 2026</p>
+            <p className="lp-footer-sub">Arete in Action · JKUSA 2027</p>
           </div>
           <Link to="/login" className="lp-btn lp-btn--dark">Team login</Link>
         </div>
-        <p className="lp-footer-copy">Pontifex Campaign HQ · JKUSA 2026 Student Election · Thank you.</p>
+        <p className="lp-footer-copy">Pontifex Campaign HQ · JKUSA 2027 Student Elections · Welcome.</p>
       </footer>
     </div>
   );

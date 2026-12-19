@@ -292,7 +292,7 @@ export function AnalyticsPage() {
 
   return (
     <div className="analytics-page">
-      <p className="page-sub">Campaign performance · Pontifex 2026 · Figures cover all logged contacts unless stated</p>
+      <p className="page-sub">Campaign performance · Pontifex 2027 · Figures cover all logged contacts unless stated</p>
 
       {error ? <p className="login-error">{error}</p> : null}
       {loading ? <p className="analytics-loading">Loading…</p> : null}

@@ -116,3 +116,9 @@ section { padding: 0 1.25rem; }
 /* Buttons keep their own text colour, even though plain links inherit the page colour */
 .lp .lp-btn--dark, .lp .lp-btn--dark:hover { color: #fff; }
 .lp .lp-btn--outline { color: var(--ink); }
+
+/* Welcome page additions */
+.lp-hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.lp-btn--ghost { color: var(--ink-2); background: transparent; border-color: transparent; }
+.lp-btn--ghost:hover { color: var(--ink); background: var(--surface-2); }
+.lp-join .lp-team-card p { margin: 0; }
