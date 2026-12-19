@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef, useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext";
 import {
-  fetchDelegates,
   createDelegate,
   importDelegates,
   exportDelegates,
@@ -11,6 +11,7 @@ import {
 import { fetchColleges } from "../../services/colleges.service.js";
 import { todayYmd } from "../../utils/helpers";
 import { useRealtime } from "../../hooks/useRealtime";
+import { useDelegatesQuery, DELEGATES_KEY } from "../../hooks/useDelegatesQuery";
 import { DelegateList } from "./DelegateList";
 import { DelegatePanel } from "./DelegatePanel";
 import { DelegateForm } from "./DelegateForm";
@@ -20,10 +21,11 @@ import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import "./DelegatesPage.css";
 
+const NO_DELEGATES = [];
 
 export function DelegatesPage() {
   const { user } = useAuth();
-  const [delegates, setDelegates] = useState([]);
+  const queryClient = useQueryClient();
   const [colleges, setColleges] = useState([]);
   const [search, setSearch] = useState("");
   const [college, setCollege] = useState("all");
@@ -32,7 +34,6 @@ export function DelegatesPage() {
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [selected, setSelected] = useState(null);
   const [addOpen, setAddOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [importStatus, setImportStatus] = useState("");
@@ -44,26 +45,22 @@ export function DelegatesPage() {
   const isAdminOrManager = user?.role === "admin" || user?.role === "college_manager";
   const canBulk = isAdminOrManager;
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const params = {};
-      if (search.trim()) params.search = search.trim();
-      if (college !== "all") params.college_id = college;
-      if (status !== "all") params.status = status;
-      const data = await fetchDelegates(params);
-      setDelegates(data.delegates || []);
-    } catch (e) {
-      setError(e.message || "Failed to load delegates");
-    } finally {
-      setLoading(false);
-    }
+  const queryParams = useMemo(() => {
+    const p = {};
+    if (search.trim()) p.search = search.trim();
+    if (college !== "all") p.college_id = college;
+    if (status !== "all") p.status = status;
+    return p;
   }, [search, college, status]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { data, error: loadError, isPending, isFetching } = useDelegatesQuery(queryParams);
+  const delegates = data ?? NO_DELEGATES;
+
+  // Refreshes in the background: rows stay on screen until the new data arrives.
+  const refresh = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: DELEGATES_KEY }),
+    [queryClient]
+  );
 
   useEffect(() => {
     if (user?.role !== "admin") return;
@@ -72,7 +69,7 @@ export function DelegatesPage() {
       .catch(() => {});
   }, [user?.role]);
 
-  useRealtime(["delegate_status_updated", "delegate_status_bulk_updated", "register_updated"], load);
+  useRealtime(["delegate_status_updated", "delegate_status_bulk_updated", "register_updated"], refresh);
 
   // Follow-up filter is applied on the client, since the list endpoint has no such parameter
   const today = todayYmd();
@@ -109,20 +106,25 @@ export function DelegatesPage() {
   }
 
   async function applyBulk(newStatus) {
+    const ids = new Set(selectedIds);
     setBulkBusy(true);
     setError("");
     setNotice("");
+    // Show the new status on the selected rows straight away. The server answer below confirms it.
+    queryClient.setQueriesData({ queryKey: DELEGATES_KEY }, (old) =>
+      old ? old.map((d) => (ids.has(d.id) ? { ...d, status: newStatus } : d)) : old
+    );
     try {
-      const res = await bulkUpdateStatuses([...selectedIds], newStatus, null);
+      const res = await bulkUpdateStatuses([...ids], newStatus, null);
       setNotice(
         `Updated ${res.updated}.${res.unchanged ? ` ${res.unchanged} already had that status.` : ""}${res.not_found ? ` ${res.not_found} not found.` : ""}`
       );
       setSelectedIds(new Set());
-      await load();
     } catch (e) {
       setError(e.message || "Bulk update failed");
     } finally {
       setBulkBusy(false);
+      await refresh(); // replace the temporary status with the server's version
     }
   }
 
@@ -138,7 +140,7 @@ export function DelegatesPage() {
       setImportStatus(
         `✓ Imported ${result.inserted} delegate(s).${dupes}${others > 0 ? ` ${others} row(s) could not be imported.` : ""}`
       );
-      load();
+      refresh();
     } catch (err) {
       setImportStatus(`✗ ${err.message || "Import failed"}`);
     } finally {
@@ -172,6 +174,7 @@ export function DelegatesPage() {
           <h1 className="page-title">Delegates</h1>
           <p className="page-sub">
             {visible.length} shown{selectedIds.size ? ` · ${selectedIds.size} selected` : ""} · click a row to open a profile
+            {isFetching && !isPending ? " · updating…" : ""}
           </p>
         </div>
 
@@ -211,7 +214,7 @@ export function DelegatesPage() {
         </p>
       )}
       {notice ? <p className="flash flash--ok">{notice}</p> : null}
-      {error ? <p className="login-error">{error}</p> : null}
+      {error || loadError ? <p className="login-error">{error || loadError.message}</p> : null}
 
       {canBulk ? (
         <BulkStatusBar
@@ -263,7 +266,7 @@ export function DelegatesPage() {
         </label>
       </div>
 
-      {loading && delegates.length === 0 ? <p className="delegates-loading">Loading…</p> : null}
+      {isPending ? <p className="delegates-loading">Loading…</p> : null}
 
       <DelegateList
         key={`${search}|${college}|${status}|${followUp}`}
@@ -280,7 +283,7 @@ export function DelegatesPage() {
         onClose={() => setSelected(null)}
         delegateSummary={selected}
         user={user}
-        onUpdated={load}
+        onUpdated={refresh}
       />
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="New delegate">
@@ -289,7 +292,7 @@ export function DelegatesPage() {
           onSubmit={async (payload) => {
             await createDelegate(payload);
             setAddOpen(false);
-            load();
+            refresh();
           }}
           onCancel={() => setAddOpen(false)}
         />

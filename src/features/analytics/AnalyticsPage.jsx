@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../../services/api.js";
+import { useRealtime } from "../../hooks/useRealtime";
 import "./AnalyticsPage.css";
 
 function unwrap(res) {
@@ -170,37 +171,36 @@ function TeamPerformanceSection({ members }) {
   );
 }
 
+const ANALYTICS_KEY = ["analytics"];
+
 export function AnalyticsPage() {
   const { user } = useAuth();
-  const [bestDays, setBestDays] = useState([]);
-  const [colleges, setColleges] = useState([]);
-  const [members, setMembers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const queryClient = useQueryClient();
+  const isAdmin = user?.role === "admin";
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const [bd, cr, tp] = await Promise.all([
-          fetchBestDays(),
-          fetchCollegeResponsiveness(),
-          fetchTeamPerformance(),
-        ]);
-        if (cancelled) return;
-        setBestDays(bd.days || []);
-        setColleges(cr.colleges || []);
-        setMembers(tp.members || []);
-      } catch (e) {
-        if (!cancelled) setError(e.message || "Failed to load analytics");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  const { data, error: loadError, isPending } = useQuery({
+    queryKey: ANALYTICS_KEY,
+    enabled: isAdmin,
+    queryFn: async () => {
+      const [bd, cr, tp] = await Promise.all([
+        fetchBestDays(),
+        fetchCollegeResponsiveness(),
+        fetchTeamPerformance(),
+      ]);
+      return { bestDays: bd.days || [], colleges: cr.colleges || [], members: tp.members || [] };
+    },
+  });
+
+  // Background refresh when anything changes: the charts keep their current numbers until new ones arrive
+  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], () =>
+    queryClient.invalidateQueries({ queryKey: ANALYTICS_KEY })
+  );
+
+  const bestDays = data?.bestDays ?? [];
+  const colleges = data?.colleges ?? [];
+  const members = data?.members ?? [];
+  const error = loadError?.message || "";
+  const loading = isPending;
 
   if (user?.role !== "admin") return <Navigate to="/register" replace />;
 
