@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchDelegates, setFollowUpDate } from "../../services/delegates.service.js";
+import { useQueryClient } from "@tanstack/react-query";
+import { setFollowUpDate } from "../../services/delegates.service.js";
+import { useDelegatesQuery, DELEGATES_KEY } from "../../hooks/useDelegatesQuery";
 import { submitContact, flushOutbox, getPendingCount, subscribeOutbox } from "../../services/outbox.js";
 import { buildCallList } from "../../utils/priority";
 import { todayYmd, formatDateOnly } from "../../utils/helpers";
@@ -11,6 +13,7 @@ import { CallLogDialog } from "./CallLogDialog";
 import "./CallList.css";
 
 const SHOW_LIMIT = 50;
+const NO_DELEGATES = [];
 
 function statusVariant(s) {
   if (s === "confirmed") return "success";
@@ -20,8 +23,9 @@ function statusVariant(s) {
 }
 
 export function CallListPage() {
-  const [delegates, setDelegates] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const { data, isPending, error: loadError } = useDelegatesQuery({});
+  const delegates = data ?? NO_DELEGATES;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(getPendingCount());
@@ -31,25 +35,15 @@ export function CallListPage() {
   const [logging, setLogging] = useState(null); // delegate whose call dialog is open
   const today = todayYmd();
 
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      const data = await fetchDelegates({});
-      setDelegates(data.delegates || []);
-    } catch (e) {
-      setError(e.message || "Failed to load delegates");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Refreshes in the background: the current list stays on screen until the new data arrives.
+  const refresh = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: DELEGATES_KEY }),
+    [queryClient]
+  );
 
   useEffect(() => subscribeOutbox(setPending), []);
 
-  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], load);
+  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], refresh);
 
   const ranked = useMemo(
     () => buildCallList(delegates.filter((d) => !doneIds.has(d.id)), today, Infinity),
@@ -83,7 +77,7 @@ export function CallListPage() {
       setNotice(
         `Logged: ${delegate.name}${followUp ? `. Follow up on ${formatDateOnly(followUp)}` : ""}`
       );
-      await load();
+      await refresh();
     } catch (e) {
       setError(e.message || "Could not save the call");
     } finally {
@@ -103,7 +97,7 @@ export function CallListPage() {
         return next;
       });
       setNotice(`Follow-up set for ${delegate.name}: ${formatDateOnly(value)}`);
-      await load();
+      await refresh();
     } catch (e) {
       setError(e.message || "Could not save follow-up");
     }
@@ -114,7 +108,7 @@ export function CallListPage() {
     const r = await flushOutbox();
     setDoneIds(new Set());
     setNotice(`Synced ${r.sent} contact(s).${r.dropped ? ` ${r.dropped} rejected by the server.` : ""}${r.remaining ? ` ${r.remaining} still waiting.` : ""}`);
-    await load();
+    await refresh();
   }
 
   return (
@@ -127,7 +121,7 @@ export function CallListPage() {
           </p>
         </div>
         <div className="call-list-header-actions">
-          <Button variant="secondary" type="button" onClick={load}>Refresh</Button>
+          <Button variant="secondary" type="button" onClick={refresh}>Refresh</Button>
         </div>
       </div>
 
@@ -139,10 +133,10 @@ export function CallListPage() {
       ) : null}
 
       {notice ? <p className="call-list-notice">{notice}</p> : null}
-      {error ? <p className="login-error">{error}</p> : null}
-      {loading ? <p className="call-list-loading">Loading…</p> : null}
+      {error || loadError ? <p className="login-error">{error || loadError.message}</p> : null}
+      {isPending ? <p className="call-list-loading">Loading…</p> : null}
 
-      {!loading && items.length === 0 ? (
+      {!isPending && items.length === 0 ? (
         <div className="call-list-empty card">
           Nobody left to call right now. Delegates you have already reached today, confirmed and lost
           delegates, and follow-ups scheduled for later are hidden.
