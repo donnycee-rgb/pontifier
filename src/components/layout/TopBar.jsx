@@ -1,4 +1,6 @@
 import { Menu } from "lucide-react";
+import { SyncStatus } from "./SyncStatus";
+import { InstallButton } from "./InstallButton";
 import "./TopBar.css";
 
 export function TopBar({ onMenuClick, title }) {
@@ -8,6 +10,10 @@ export function TopBar({ onMenuClick, title }) {
         <Menu size={22} />
       </button>
       {title ? <h1 className="topbar-title">{title}</h1> : null}
+      <div className="topbar-tools">
+        <SyncStatus />
+        <InstallButton />
+      </div>
     </header>
   );
 }

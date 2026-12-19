@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { setFollowUpDate } from "../../services/delegates.service.js";
 import { useDelegatesQuery, DELEGATES_KEY, patchDelegateRow } from "../../hooks/useDelegatesQuery";
-import { submitContact, flushOutbox, getPendingCount, subscribeOutbox } from "../../services/outbox.js";
+import { submitContact, sendOrQueue, flushOutbox, getPendingCount, subscribeOutbox } from "../../services/outbox.js";
 import { buildCallList } from "../../utils/priority";
 import { todayYmd, formatDateOnly } from "../../utils/helpers";
 import { delegateStatusLabel } from "../../utils/statusFormat";
@@ -64,15 +64,18 @@ export function CallListPage() {
         notes,
       });
       setLogging(null);
-      if (result.queued) {
-        setDoneIds((s) => new Set(s).add(delegate.id));
-        setNotice(
-          `Saved offline: ${delegate.name}. The follow-up date was not saved. Set it again when you are back online.`
-        );
-        return;
-      }
+      let followQueued = false;
       if (followUp && followUp !== (delegate.next_follow_up || null)) {
-        await setFollowUpDate(delegate.id, followUp);
+        const r = await sendOrQueue(
+          { kind: "follow_up", delegateId: delegate.id, value: followUp },
+          () => setFollowUpDate(delegate.id, followUp)
+        );
+        followQueued = r.queued;
+      }
+      if (result.queued || followQueued) {
+        setDoneIds((s) => new Set(s).add(delegate.id));
+        setNotice(`Saved offline: ${delegate.name}. It will sync when you are back online.`);
+        return;
       }
       setNotice(
         `Logged: ${delegate.name}${followUp ? `. Follow up on ${formatDateOnly(followUp)}` : ""}`
@@ -90,8 +93,19 @@ export function CallListPage() {
     if (!value) return;
     setError("");
     try {
-      await setFollowUpDate(delegate.id, value);
+      const r = await sendOrQueue({ kind: "follow_up", delegateId: delegate.id, value }, () =>
+        setFollowUpDate(delegate.id, value)
+      );
       patchDelegateRow(queryClient, { id: delegate.id, next_follow_up: value });
+      if (r.queued) {
+        setFollowUps((f) => {
+          const next = { ...f };
+          delete next[delegate.id];
+          return next;
+        });
+        setNotice(`Saved offline: follow-up for ${delegate.name} will sync when you are back online.`);
+        return;
+      }
       setFollowUps((f) => {
         const next = { ...f };
         delete next[delegate.id];

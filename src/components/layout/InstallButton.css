@@ -1,0 +1,11 @@
+.install-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px;
+  padding: 0.4rem 0.8rem; cursor: pointer; box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.install-btn:hover { transform: translateY(-1px); border-color: #bfc5cf; }
+.install-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.install-steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; color: var(--ink-2); font-size: 0.9rem; line-height: 1.5; }

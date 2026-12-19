@@ -10,6 +10,7 @@ import {
   patchDelegate,
   setFollowUpDate,
 } from "../../services/delegates.service.js";
+import { sendOrQueue } from "../../services/outbox.js";
 import { fetchUsers } from "../../services/users.service.js";
 import { formatDateOnly } from "../../utils/helpers";
 import { delegateStatusLabel, delegateStatusOptions } from "../../utils/statusFormat";
@@ -73,13 +74,19 @@ export function DelegatePanel({ open, onClose, delegateSummary, user, onUpdated 
   async function saveFollowUp() {
     if (!delegate) return;
     const value = followUp || null;
-    await setFollowUpDate(delegate.id, value);
+    // Saved now if online; otherwise queued and sent when the connection returns
+    await sendOrQueue({ kind: "follow_up", delegateId: delegate.id, value }, () =>
+      setFollowUpDate(delegate.id, value)
+    );
     onUpdated?.({ id: delegate.id, next_follow_up: value });
   }
 
   async function saveStatus() {
     if (!delegate || !status) return;
-    await updateDelegateStatus(delegate.id, status, null);
+    // Saved now if online; otherwise queued and sent when the connection returns
+    await sendOrQueue({ kind: "status", delegateId: delegate.id, status }, () =>
+      updateDelegateStatus(delegate.id, status, null)
+    );
     onUpdated?.({ id: delegate.id, status });
     onClose();
   }

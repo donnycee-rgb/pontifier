@@ -1,0 +1,18 @@
+.sync-status {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.7rem; border-radius: 999px;
+  background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+  font-size: 0.78rem; font-weight: 550; white-space: nowrap;
+}
+.sync-status.is-offline { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: sync-pulse 1.6s ease-in-out infinite; }
+.sync-action {
+  font: inherit; font-size: 0.75rem; font-weight: 600; color: inherit;
+  background: #fff; border: 1px solid currentColor; border-radius: 999px;
+  padding: 0.15rem 0.6rem; cursor: pointer;
+}
+.sync-action:disabled { opacity: 0.6; cursor: default; }
+@keyframes sync-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .sync-dot { animation: none; } }
+
+.topbar-tools { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
