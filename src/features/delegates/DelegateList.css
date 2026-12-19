@@ -25,3 +25,7 @@
   color: var(--accent);
   font-weight: 500;
 }
+.delegate-list-pager {
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+  margin-top: 0.75rem; flex-wrap: wrap;
+}

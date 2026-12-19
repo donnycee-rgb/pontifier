@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, useEffect } from "react";
-import { getStoredToken, clearAuthStorage, setAuthToken, setRefreshToken } from "../../services/api.js";
+import { getStoredToken, clearAuthStorage } from "../../services/api.js";
 import { loginRequest, fetchMe, logoutRequest, persistSession } from "../../services/auth.service.js";
 
 const AuthContext = createContext(null);
@@ -95,6 +95,9 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// The hook lives next to the provider on purpose; Fast Refresh only loses state for
+// this file's exports, and the provider is not affected by that.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used within AuthProvider");

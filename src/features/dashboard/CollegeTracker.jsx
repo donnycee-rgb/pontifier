@@ -1,11 +1,5 @@
 import "./CollegeTracker.css";
-
-const STATUS_COLORS = {
-  confirmed: "#3ecf8e",
-  soft_yes: "#C9A84C",
-  cold: "#6366f1",
-  lost: "#f87171",
-};
+import { STATUS_COLORS } from "../../utils/palette";
 
 const STATUS_LABELS = {
   confirmed: "Confirmed",

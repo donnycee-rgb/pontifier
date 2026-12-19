@@ -85,3 +85,17 @@ export async function fetchDepartments(schoolId = null) {
   const res = await api.get("/departments", { params });
   return unwrap(res);
 }
+
+export async function bulkUpdateStatuses(delegateIds, newStatus, notes) {
+  const res = await api.patch("/delegates/bulk-status", {
+    delegate_ids: delegateIds,
+    new_status: newStatus,
+    notes: notes || null,
+  });
+  return unwrap(res);
+}
+
+export async function setFollowUpDate(delegateId, ymdOrNull) {
+  const res = await api.patch(`/delegates/${delegateId}`, { next_follow_up: ymdOrNull });
+  return unwrap(res);
+}

@@ -8,6 +8,7 @@ import {
   updateDelegateStatus,
   assignDelegate,
   patchDelegate,
+  setFollowUpDate,
 } from "../../services/delegates.service.js";
 import { fetchUsers } from "../../services/users.service.js";
 import { formatDateOnly } from "../../utils/helpers";
@@ -27,6 +28,7 @@ export function DelegatePanel({ open, onClose, delegateSummary, user, onUpdated 
   const [note, setNote] = useState("");
   const [status, setStatus] = useState("");
   const [assignTo, setAssignTo] = useState("");
+  const [followUp, setFollowUp] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -41,6 +43,7 @@ export function DelegatePanel({ open, onClose, delegateSummary, user, onUpdated 
         if (cancelled) return;
         setDetail(data);
         setNote(data.delegate?.notes || "");
+        setFollowUp(data.delegate?.next_follow_up || "");
         setStatus(data.delegate?.status || "");
         setAssignTo("");
         if (user?.role === "admin") {
@@ -64,6 +67,12 @@ export function DelegatePanel({ open, onClose, delegateSummary, user, onUpdated 
   async function saveNotes() {
     if (!delegate) return;
     await patchDelegate(delegate.id, { notes: note });
+    onUpdated?.();
+  }
+
+  async function saveFollowUp() {
+    if (!delegate) return;
+    await setFollowUpDate(delegate.id, followUp || null);
     onUpdated?.();
   }
 
@@ -142,6 +151,26 @@ export function DelegatePanel({ open, onClose, delegateSummary, user, onUpdated 
                 : "—"}
             </span>
           </p>
+
+          <div className="delegate-panel-edit">
+            <label className="delegate-panel-notes-label">Follow up on</label>
+            <div className="delegate-panel-edit-row">
+              <input
+                type="date"
+                className="delegate-panel-select"
+                value={followUp}
+                onChange={(e) => setFollowUp(e.target.value)}
+              />
+              <Button type="button" variant="secondary" onClick={() => saveFollowUp().catch((e) => setError(e.message))}>
+                Save date
+              </Button>
+              {followUp ? (
+                <Button type="button" variant="ghost" onClick={() => { setFollowUp(""); saveFollowUp().catch((e) => setError(e.message)); }}>
+                  Clear
+                </Button>
+              ) : null}
+            </div>
+          </div>
 
           <ContactHistory contacts={detail.contacts} statusHistory={detail.status_history} />
 

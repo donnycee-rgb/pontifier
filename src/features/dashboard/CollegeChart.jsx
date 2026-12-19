@@ -9,12 +9,13 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import "./Charts.css";
+import { STATUS_COLORS } from "../../utils/palette";
 
 const COLORS = {
-  Confirmed: "#10b981",
-  "Soft Yes": "#f59e0b",
-  Cold: "#6366f1",
-  Lost: "#7c3aed",
+  Confirmed: STATUS_COLORS.confirmed,
+  "Soft Yes": STATUS_COLORS.soft_yes,
+  Cold: STATUS_COLORS.cold,
+  Lost: STATUS_COLORS.lost,
 };
 
 export function CollegeChart({ colleges }) {

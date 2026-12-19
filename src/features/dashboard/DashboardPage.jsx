@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { StatsRow } from "./StatsRow";
@@ -8,6 +8,8 @@ import { StatusDonut } from "./StatusDonut";
 import { TopCanvassers } from "./TopCanvassers";
 import { RecentActivity } from "./RecentActivity";
 import { CollegeTracker } from "./CollegeTracker";
+import { useRealtime } from "../../hooks/useRealtime";
+import { Button } from "../../components/ui/Button";
 import {
   fetchDashboardStats,
   fetchCollegeBreakdown,
@@ -26,34 +28,37 @@ export function DashboardPage() {
   const [canvassers, setCanvassers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [updatedAt, setUpdatedAt] = useState(null);
+
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      const [s, cb, da, ra, tc] = await Promise.all([
+        fetchDashboardStats(),
+        fetchCollegeBreakdown(),
+        fetchDailyActivity(7),
+        fetchRecentActivity(),
+        fetchTopCanvassers(),
+      ]);
+      setStats(s);
+      setColleges(cb.colleges || []);
+      setDailyDays(da.days || []);
+      setRecent(ra.activity || []);
+      setCanvassers(tc.canvassers || []);
+      setUpdatedAt(new Date());
+    } catch (e) {
+      setError(e.message || "Failed to load dashboard");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const [s, cb, da, ra, tc] = await Promise.all([
-          fetchDashboardStats(),
-          fetchCollegeBreakdown(),
-          fetchDailyActivity(7),
-          fetchRecentActivity(),
-          fetchTopCanvassers(),
-        ]);
-        if (cancelled) return;
-        setStats(s);
-        setColleges(cb.colleges || []);
-        setDailyDays(da.days || []);
-        setRecent(ra.activity || []);
-        setCanvassers(tc.canvassers || []);
-      } catch (e) {
-        if (!cancelled) setError(e.message || "Failed to load dashboard");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+    load();
+  }, [load]);
+
+  // Refresh as soon as anything changes on the server, not only on page load
+  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], load);
 
   if (user?.role !== "admin") {
     return <Navigate to="/register" replace />;
@@ -65,6 +70,13 @@ export function DashboardPage() {
       <p className="page-sub">
         JKUSA 2026 campaign overview · {user?.name} · Arete in Action
       </p>
+
+      <div className="dashboard-refresh">
+        <span className="mono">
+          {updatedAt ? `Updated ${updatedAt.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}` : ""}
+        </span>
+        <Button variant="secondary" type="button" onClick={load}>Refresh</Button>
+      </div>
 
       {error ? <p className="login-error">{error}</p> : null}
       {loading ? (

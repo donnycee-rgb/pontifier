@@ -21,7 +21,7 @@ export function CreateUserForm({ onCreated, onCancel }) {
       .then((d) => {
         const list = d.colleges || [];
         setColleges(list);
-        if (list.length && !collegeId) setCollegeId(String(list[0].id));
+        setCollegeId((prev) => prev || (list.length ? String(list[0].id) : ""));
       })
       .catch(() => setColleges([]));
   }, []);

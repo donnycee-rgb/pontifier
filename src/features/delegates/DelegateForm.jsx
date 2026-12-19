@@ -16,25 +16,40 @@ export function DelegateForm({ colleges, onSubmit, onCancel }) {
   const [schools, setSchools] = useState([]);
   const [departments, setDepartments] = useState([]);
 
-  // Load schools when college changes
+  // Load schools when the college changes. The dependent fields are reset in the
+  // change handlers below, so these effects only fetch.
   useEffect(() => {
-    if (!collegeId) return;
-    setSchoolId("");
-    setDepartmentId("");
-    setDepartments([]);
+    if (!collegeId) return undefined;
+    let cancelled = false;
     fetchSchools(collegeId)
-      .then((d) => setSchools(d.schools || []))
-      .catch(() => setSchools([]));
+      .then((d) => { if (!cancelled) setSchools(d.schools || []); })
+      .catch(() => { if (!cancelled) setSchools([]); });
+    return () => { cancelled = true; };
   }, [collegeId]);
 
-  // Load departments when school changes
+  // Load departments when the school changes
   useEffect(() => {
-    if (!schoolId) return;
-    setDepartmentId("");
+    if (!schoolId) return undefined;
+    let cancelled = false;
     fetchDepartments(schoolId)
-      .then((d) => setDepartments(d.departments || []))
-      .catch(() => setDepartments([]));
+      .then((d) => { if (!cancelled) setDepartments(d.departments || []); })
+      .catch(() => { if (!cancelled) setDepartments([]); });
+    return () => { cancelled = true; };
   }, [schoolId]);
+
+  function changeCollege(value) {
+    setCollegeId(value);
+    setSchoolId("");
+    setDepartmentId("");
+    setSchools([]);
+    setDepartments([]);
+  }
+
+  function changeSchool(value) {
+    setSchoolId(value);
+    setDepartmentId("");
+    setDepartments([]);
+  }
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -72,7 +87,7 @@ export function DelegateForm({ colleges, onSubmit, onCancel }) {
         <select
           className="delegate-form-select"
           value={collegeId}
-          onChange={(e) => setCollegeId(e.target.value)}
+          onChange={(e) => changeCollege(e.target.value)}
         >
           <option value="">Select college</option>
           {colleges.map((c) => (
@@ -90,7 +105,7 @@ export function DelegateForm({ colleges, onSubmit, onCancel }) {
           <select
             className="delegate-form-select"
             value={schoolId}
-            onChange={(e) => setSchoolId(e.target.value)}
+            onChange={(e) => changeSchool(e.target.value)}
           >
             <option value="">Select school</option>
             {schools.map((s) => (

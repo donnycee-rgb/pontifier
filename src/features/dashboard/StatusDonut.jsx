@@ -1,11 +1,12 @@
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import "./Charts.css";
+import { STATUS_COLORS } from "../../utils/palette";
 
 const SLICES = [
-  { key: "confirmed", label: "Confirmed", color: "#3ecf8e" },
-  { key: "soft_yes",  label: "Soft Yes",  color: "#C9A84C" },
-  { key: "cold",      label: "Cold",      color: "#6b7fa0" },
-  { key: "lost",      label: "Lost",      color: "#f87171" },
+  { key: "confirmed", label: "Confirmed", color: STATUS_COLORS.confirmed },
+  { key: "soft_yes",  label: "Soft Yes",  color: STATUS_COLORS.soft_yes },
+  { key: "cold",      label: "Cold",      color: STATUS_COLORS.cold },
+  { key: "lost",      label: "Lost",      color: STATUS_COLORS.lost },
 ];
 
 export function StatusDonut({ stats }) {

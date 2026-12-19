@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { useAuth } from "../auth/AuthContext";
-import { fetchRegister, postRegisterEntry } from "../../services/register.service.js";
+import { fetchRegister } from "../../services/register.service.js";
+import { submitContact } from "../../services/outbox.js";
 import { fetchColleges } from "../../services/colleges.service.js";
 import { todayYmd } from "../../utils/helpers";
 import { RegisterTable } from "./RegisterTable";
@@ -18,6 +19,7 @@ export function RegisterPage() {
   const [pendingByDelegate, setPendingByDelegate] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -80,7 +82,7 @@ export function RegisterPage() {
     async (delegateId, outcome) => {
       const today = todayYmd();
       try {
-        await postRegisterEntry({
+        const result = await submitContact({
           delegate_id: delegateId,
           contact_date: today,
           was_contacted: true,
@@ -92,6 +94,7 @@ export function RegisterPage() {
           delete next[delegateId];
           return next;
         });
+        setNotice(result.queued ? "Saved offline. It will sync when you are back online." : "");
         await load();
       } catch (e) {
         setError(e.message || "Failed to save entry");
@@ -115,6 +118,7 @@ export function RegisterPage() {
       </p>
 
       {error ? <p className="login-error">{error}</p> : null}
+      {notice ? <p className="register-hint mono">{notice}</p> : null}
 
       <div className="register-toolbar panel">
         {showCollegeFilter ? (

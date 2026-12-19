@@ -7,6 +7,7 @@ import {
   UserCircle,
   LogOut,
   BarChart2,
+  PhoneCall,
 } from "lucide-react";
 import { useAuth } from "../../features/auth/AuthContext";
 import { Badge } from "../ui/Badge";
@@ -50,6 +51,10 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
             </NavLink>
           ) : null}
 
+          <NavLink to="/call-list" className={linkClass} onClick={onCloseMobile}>
+            <PhoneCall size={18} />
+            <span>Call list</span>
+          </NavLink>
           <NavLink to="/register" className={linkClass} onClick={onCloseMobile}>
             <ClipboardList size={18} />
             <span>Register</span>
