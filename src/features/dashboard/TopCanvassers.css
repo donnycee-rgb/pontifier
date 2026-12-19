@@ -1,121 +1,19 @@
-.top-canvassers-empty {
-  font-size: 0.875rem;
-  color: var(--text3);
-  padding: 1.5rem 0;
-  text-align: center;
-}
-
-.top-canvassers-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-}
-
-.top-canvassers-item {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-}
-
-.top-canvassers-rank {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 700;
-  flex-shrink: 0;
-  background: var(--bg3);
-  color: var(--text3);
-  border: 1px solid var(--border);
-}
-
-.top-canvassers-rank--1 {
-  background: rgba(201, 168, 76, 0.15);
-  color: var(--accent);
-  border-color: rgba(201, 168, 76, 0.3);
-}
-
-.top-canvassers-rank--2 {
-  background: rgba(160, 176, 204, 0.1);
-  color: var(--text2);
-  border-color: var(--border2);
-}
-
-.top-canvassers-rank--3 {
-  background: rgba(201, 168, 76, 0.07);
-  color: var(--text2);
-  border-color: var(--border);
-}
-
-.top-canvassers-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.top-canvassers-name-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin-bottom: 0.3rem;
-}
-
-.top-canvassers-name {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.top-canvassers-college {
-  font-size: 0.7rem;
-  color: var(--accent);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  flex-shrink: 0;
-}
-
-.top-canvassers-bar {
-  height: 4px;
-  background: var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.top-canvassers-bar-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 2px;
-  opacity: 0.7;
-  transition: width 0.4s ease;
-}
-
-.top-canvassers-stats {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  flex-shrink: 0;
-}
-
-.top-canvassers-count {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text);
-  font-family: var(--mono);
-  line-height: 1.2;
-}
-
-.top-canvassers-sub {
-  font-size: 0.7rem;
-  color: var(--text3);
-  font-weight: 500;
-  white-space: nowrap;
-}
+.top-canvassers { padding: 1.4rem 1.5rem; }
+.top-canvassers-empty { color: var(--ink-3); font-size: 0.9rem; }
+.top-canvassers-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.top-canvassers-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.6rem 0.5rem; border-radius: var(--radius-sm); transition: background 0.15s ease; }
+.top-canvassers-item:hover { background: var(--surface-2); }
+.top-canvassers-rank { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; font-weight: 650; background: var(--accent-soft); color: var(--ink-2); }
+.top-canvassers-rank--1 { background: var(--ink); color: #fff; }
+.top-canvassers-rank--2, .top-canvassers-rank--3 { background: #e5e7eb; color: var(--ink); }
+.top-canvassers-info { min-width: 0; }
+.top-canvassers-name-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.top-canvassers-name { font-weight: 550; font-size: 0.9rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-canvassers-college { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-3); }
+.top-canvassers-bar-wrap { margin-top: 0.4rem; }
+.top-canvassers-bar { height: 6px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+.top-canvassers-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #111318, #4a505c); animation: grow 0.9s var(--ease) both; transform-origin: left; }
+.top-canvassers-stats { text-align: right; }
+.top-canvassers-count { display: block; font-family: var(--display); font-weight: 650; font-size: 1.05rem; color: var(--ink); line-height: 1; }
+.top-canvassers-sub { font-size: 0.72rem; color: var(--ink-3); }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

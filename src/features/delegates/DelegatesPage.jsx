@@ -20,11 +20,6 @@ import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import "./DelegatesPage.css";
 
-const menuButtonStyle = { background: "transparent", border: "1px solid #555" };
-const menuItemStyle = {
-  display: "block", width: "100%", padding: "0.6rem 1rem", background: "none",
-  border: "none", color: "#fff", cursor: "pointer", textAlign: "left",
-};
 
 export function DelegatesPage() {
   const { user } = useAuth();
@@ -180,24 +175,24 @@ export function DelegatesPage() {
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+        <div className="delegates-actions">
           {isAdminOrManager && (
             <>
-              <Button type="button" onClick={handleTemplate} style={menuButtonStyle}>↓ Template</Button>
+              <Button type="button" variant="secondary" onClick={handleTemplate}>↓ Template</Button>
 
-              <Button type="button" onClick={() => fileInputRef.current?.click()} disabled={importing} style={menuButtonStyle}>
+              <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()} disabled={importing}>
                 {importing ? "Importing…" : "↑ Import Excel"}
               </Button>
               <input ref={fileInputRef} type="file" accept=".xlsx,.xls" style={{ display: "none" }} onChange={handleImport} />
 
               <div style={{ position: "relative" }}>
-                <Button type="button" onClick={() => setExportOpen((o) => !o)} style={menuButtonStyle}>
+                <Button type="button" variant="secondary" onClick={() => setExportOpen((o) => !o)}>
                   ↓ Export ▾
                 </Button>
                 {exportOpen && (
-                  <div style={{ position: "absolute", right: 0, top: "110%", background: "#1e1e1e", border: "1px solid #333", borderRadius: "6px", zIndex: 10, minWidth: "130px" }}>
-                    <button onClick={() => handleExport("csv")} style={menuItemStyle}>Export as CSV</button>
-                    <button onClick={() => handleExport("xlsx")} style={menuItemStyle}>Export as Excel</button>
+                  <div className="export-menu">
+                    <button type="button" onClick={() => handleExport("csv")}>Export as CSV</button>
+                    <button type="button" onClick={() => handleExport("xlsx")}>Export as Excel</button>
                   </div>
                 )}
               </div>
@@ -211,11 +206,11 @@ export function DelegatesPage() {
       </div>
 
       {importStatus && (
-        <p style={{ color: importStatus.startsWith("✓") ? "#4caf50" : "#f44336", marginBottom: "0.5rem" }}>
+        <p className={importStatus.startsWith("✓") ? "flash flash--ok" : "flash flash--err"}>
           {importStatus}
         </p>
       )}
-      {notice ? <p style={{ color: "#4caf50", marginBottom: "0.5rem" }}>{notice}</p> : null}
+      {notice ? <p className="flash flash--ok">{notice}</p> : null}
       {error ? <p className="login-error">{error}</p> : null}
 
       {canBulk ? (

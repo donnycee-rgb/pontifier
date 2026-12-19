@@ -28,7 +28,7 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function StatCard({ label, value, sub, color }) {
   return (
     <div className="analytics-stat-card card">
-      <div className="analytics-stat-value" style={{ color: color || "var(--text)" }}>
+      <div className="analytics-stat-value" style={{ color: color || "var(--ink)" }}>
         {value}
       </div>
       <div className="analytics-stat-label">{label}</div>
@@ -101,7 +101,7 @@ function CollegeResponsivenessSection({ colleges }) {
               <div className="analytics-resp-meta">
                 <span>{ever} / {total} ever contacted</span>
                 <span>{week} this week</span>
-                <span style={{ color: "#3ecf8e" }}>{confirmed} confirmed</span>
+                <span style={{ color: "var(--confirmed)" }}>{confirmed} confirmed</span>
               </div>
             </div>
           );
@@ -154,7 +154,7 @@ function TeamPerformanceSection({ members }) {
               <span className="analytics-team-cell">{Number(m.contacts_today)}</span>
               <span className="analytics-team-cell">{Number(m.contacts_this_week)}</span>
               <span className="analytics-team-cell" style={{ fontWeight: 700 }}>{total}</span>
-              <span className="analytics-team-cell" style={{ color: "#3ecf8e" }}>
+              <span className="analytics-team-cell" style={{ color: "var(--confirmed)" }}>
                 {Number(m.confirmed_count)}
                 {total > 0 && (
                   <span style={{ color: "var(--text3)", fontSize: "0.7rem" }}>
@@ -234,7 +234,7 @@ export function AnalyticsPage() {
             <StatCard
               label="Total confirmed"
               value={totalConfirmed}
-              color="#3ecf8e"
+              color="var(--confirmed)"
               sub={totalContacts > 0 ? `${Math.round((totalConfirmed / totalContacts) * 100)}% conversion` : null}
             />
             <StatCard

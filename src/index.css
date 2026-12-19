@@ -1,203 +1,137 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
-
+/* Campaign HQ — light, neutral theme.
+   Greys and white with one ink colour for actions. Status colours are used only for data. */
 :root {
-  /* Backgrounds — light */
-  --bg: #f0f4fb;
-  --bg2: #ffffff;
-  --bg3: #e4eaf5;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --line: #e6e8ec;
+  --line-strong: #d3d7de;
+  --ink: #111318;
+  --ink-2: #4a505c;
+  --ink-3: #8a919e;
+  --ink-inv: #ffffff;
+  --accent: #111318;
+  --accent-soft: #eceef2;
 
-  /* Borders */
-  --border: rgba(10, 22, 40, 0.09);
-  --border2: rgba(10, 22, 40, 0.16);
+  --confirmed: #10b981;
+  --soft: #f59e0b;
+  --cold: #6366f1;
+  --lost: #f43f5e;
 
-  /* Text */
-  --text: #0a1628;
-  --text2: #2d4a7a;
-  --text3: #6b7fa0;
+  --confirmed-bg: #e8f8f2;
+  --soft-bg: #fdf3e1;
+  --cold-bg: #eef0ff;
+  --lost-bg: #fdeef1;
 
-  /* Accent — gold */
-  --accent: #B8922A;
-  --accent2: #C9A84C;
+  /* Aliases so older inline styles still follow the theme */
+  --text: var(--ink);
+  --text2: var(--ink-2);
+  --text3: var(--ink-3);
+  --bg2: var(--surface);
+  --bg3: var(--surface-2);
+  --border: var(--line);
+  --border2: var(--line-strong);
+  --green: var(--confirmed);
+  --yellow: var(--soft);
+  --red: var(--lost);
+  --accent2: var(--ink-2);
+  --navy-dark: var(--ink);
 
-  /* Status colours */
-  --green: #0d9e6a;
-  --green-bg: rgba(13, 158, 106, 0.08);
-  --yellow: #B8922A;
-  --yellow-bg: rgba(184, 146, 42, 0.1);
-  --red: #dc2626;
-  --red-bg: rgba(220, 38, 38, 0.07);
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", ui-monospace, Consolas, monospace;
 
-  /* Font */
-  --font: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', monospace;
-
-  /* Radii */
-  --radius-input: 6px;
-  --radius-card: 10px;
-  --radius-panel: 12px;
-
-  /* Layout */
-  --sidebar-width: 240px;
-
-  /* Legacy aliases */
-  --dark-bg: #0a1628;
-  --navy-dark: #0a1628;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.04);
+  --shadow: 0 1px 2px rgba(17, 19, 24, 0.04), 0 6px 20px rgba(17, 19, 24, 0.04);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sidebar-width: 248px;
 }
 
 *,
 *::before,
-*::after {
-  box-sizing: border-box;
-}
+*::after { box-sizing: border-box; }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+html, body, #root { height: 100%; }
 
 body {
   margin: 0;
   font-family: var(--font);
   background: var(--bg);
-  color: var(--text);
+  color: var(--ink);
   line-height: 1.5;
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
-  scroll-behavior: smooth;
+  font-variant-numeric: tabular-nums;
 }
 
-.mono {
-  font-family: var(--mono);
-  font-size: 0.875em;
-}
+a { color: var(--ink); text-decoration: none; }
+a:hover { color: var(--ink-2); }
 
-a {
-  color: var(--accent);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
+button { font-family: inherit; cursor: pointer; transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease), box-shadow 0.15s var(--ease), transform 0.15s var(--ease); }
+input, select, textarea { font-family: inherit; }
 
-a:hover {
-  color: var(--accent2);
-}
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
+.mono { font-family: var(--mono); font-size: 0.86em; }
 
-input,
-select,
-textarea {
-  font-family: inherit;
-}
-
-/* App shell */
-.app-shell {
-  display: flex;
-  min-height: 100vh;
-}
-
-.app-shell--full {
-  min-height: 100vh;
-  background: var(--bg);
-}
-
-.app-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.app-main--with-sidebar {
-  margin-left: 0;
-}
-
-@media (min-width: 768px) {
-  .app-main--with-sidebar {
-    margin-left: var(--sidebar-width);
-  }
-}
-
-.app-content {
-  flex: 1;
-  padding: 1.5rem;
-  overflow: auto;
-}
-
-@media (min-width: 768px) {
-  .app-content {
-    padding: 2rem;
-  }
-}
+/* Shell */
+.app-shell { display: flex; min-height: 100vh; }
+.app-shell--full { min-height: 100vh; background: var(--bg); }
+.app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.app-main--with-sidebar { margin-left: 0; }
+@media (min-width: 900px) { .app-main--with-sidebar { margin-left: var(--sidebar-width); } }
+.app-content { flex: 1; padding: 1.25rem; width: 100%; max-width: 1480px; margin: 0 auto; }
+@media (min-width: 900px) { .app-content { padding: 2rem 2.25rem 3rem; } }
 
 /* Typography */
 .page-title {
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin: 0 0 0.4rem;
-  color: var(--text);
+  font-family: var(--display);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 650;
   letter-spacing: -0.02em;
+  margin: 0 0 0.3rem;
+  color: var(--ink);
+}
+.page-sub { color: var(--ink-3); font-size: 0.9rem; margin: 0 0 1.75rem; }
+
+/* Surfaces */
+.card, .panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.card { padding: 1.4rem; }
+.panel { padding: 1rem 1.1rem; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.app-content > * { animation: rise 0.5s var(--ease) both; }
+.app-content > *:nth-child(2) { animation-delay: 0.05s; }
+.app-content > *:nth-child(3) { animation-delay: 0.1s; }
+.app-content > *:nth-child(4) { animation-delay: 0.15s; }
+
+.login-error {
+  background: var(--lost-bg);
+  color: #be123c;
+  border: 1px solid #fbcfd8;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+  font-size: 0.875rem;
+  margin: 0 0 1rem;
 }
 
-.page-sub {
-  color: var(--text2);
-  font-size: 0.9rem;
-  margin: 0 0 2rem;
-  font-weight: 400;
-}
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-/* Cards & panels */
-.card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 1.5rem;
-  box-shadow: 0 1px 4px rgba(10, 22, 40, 0.07);
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
 
-.panel {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  padding: 1.25rem;
-}
-
-/* Utilities */
-.scroll-x {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border2);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text3);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

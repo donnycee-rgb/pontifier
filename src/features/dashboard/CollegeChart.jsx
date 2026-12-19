@@ -1,66 +1,91 @@
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
-import "./Charts.css";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList } from "recharts";
 import { STATUS_COLORS } from "../../utils/palette";
+import "./Charts.css";
 
-const COLORS = {
-  Confirmed: STATUS_COLORS.confirmed,
-  "Soft Yes": STATUS_COLORS.soft_yes,
-  Cold: STATUS_COLORS.cold,
-  Lost: STATUS_COLORS.lost,
-};
+const SERIES = [
+  { key: "confirmed", label: "Confirmed", color: STATUS_COLORS.confirmed },
+  { key: "soft_yes", label: "Soft yes", color: STATUS_COLORS.soft_yes },
+  { key: "cold", label: "Cold", color: STATUS_COLORS.cold },
+  { key: "lost", label: "Lost", color: STATUS_COLORS.lost },
+];
+
+function BreakdownTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  const total = payload.reduce((s, p) => s + (p.value || 0), 0);
+  return (
+    <div className="chart-tip">
+      <div className="chart-tip-label">{label} · {total} delegates</div>
+      {payload.map((p) => (
+        <div key={p.dataKey} className="chart-tip-row">
+          <span className="chart-legend-dot" style={{ background: p.color }} />
+          <span>{p.name}</span>
+          <strong>{p.value}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function CollegeChart({ colleges }) {
   const data = (colleges || []).map((c) => ({
     college: c.code,
-    Confirmed: c.confirmed,
-    "Soft Yes": c.soft_yes,
-    Cold: c.cold,
-    Lost: c.lost,
+    confirmed: c.confirmed,
+    soft_yes: c.soft_yes,
+    cold: c.cold,
+    lost: c.lost,
+    total: c.confirmed + c.soft_yes + c.cold + c.lost,
   }));
 
   if (!data.length) {
     return (
       <div className="chart-card card">
         <h3 className="chart-card-title">Status by college</h3>
-        <p className="chart-card-body" style={{ padding: "1rem", color: "var(--text2)" }}>
-          No college data yet.
-        </p>
+        <p className="chart-empty">No college data yet.</p>
       </div>
     );
   }
 
+  const height = Math.max(240, data.length * 46 + 40);
+
   return (
     <div className="chart-card card">
-      <h3 className="chart-card-title">Status by college</h3>
+      <div className="chart-card-head">
+        <div>
+          <h3 className="chart-card-title">Status by college</h3>
+          <div className="chart-card-sub">Delegates per status, one row per college</div>
+        </div>
+      </div>
       <div className="chart-card-body">
-        <ResponsiveContainer width="100%" height={320}>
-          <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-            <XAxis dataKey="college" tick={{ fill: "#9090a8", fontSize: 11 }} />
-            <YAxis tick={{ fill: "#9090a8", fontSize: 11 }} allowDecimals={false} />
-            <Tooltip
-              contentStyle={{
-                background: "#16161f",
-                border: "1px solid rgba(255,255,255,0.12)",
-                borderRadius: 8,
-              }}
-              labelStyle={{ color: "#f0f0f5" }}
-            />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
-            {Object.keys(COLORS).map((key) => (
-              <Bar key={key} dataKey={key} stackId="a" fill={COLORS[key]} radius={[0, 0, 0, 0]} />
+        <ResponsiveContainer width="100%" height={height}>
+          <BarChart data={data} layout="vertical" barSize={18} margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 4" stroke="#eceef2" horizontal={false} />
+            <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "#8a919e", fontSize: 12 }} />
+            <YAxis type="category" dataKey="college" width={48} tickLine={false} axisLine={false} tick={{ fill: "#4a505c", fontSize: 12, fontWeight: 600 }} />
+            <Tooltip content={<BreakdownTooltip />} cursor={{ fill: "rgba(17,19,24,0.035)" }} />
+            {SERIES.map((s, i) => (
+              <Bar
+                key={s.key}
+                dataKey={s.key}
+                name={s.label}
+                stackId="a"
+                fill={s.color}
+                radius={i === SERIES.length - 1 ? [0, 6, 6, 0] : [0, 0, 0, 0]}
+                animationDuration={900}
+                animationBegin={i * 120}
+              >
+                {i === SERIES.length - 1 ? <LabelList dataKey="total" position="right" /> : null}
+              </Bar>
             ))}
           </BarChart>
         </ResponsiveContainer>
+      </div>
+      <div className="chart-legend">
+        {SERIES.map((s) => (
+          <span key={s.key} className="chart-legend-item">
+            <span className="chart-legend-dot" style={{ background: s.color }} />
+            {s.label}
+          </span>
+        ))}
       </div>
     </div>
   );

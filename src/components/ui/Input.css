@@ -1,47 +1,12 @@
-.ui-input-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.ui-input-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text2);
-  letter-spacing: 0.01em;
-}
-
+.ui-input-wrap { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.ui-input-label { font-size: 0.8rem; font-weight: 550; color: var(--ink-2); }
 .ui-input {
-  width: 100%;
-  padding: 0.65rem 0.875rem;
-  font-size: 0.9rem;
-  color: var(--text);
-  background: var(--bg2);
-  border: 1px solid var(--border2);
-  border-radius: var(--radius-input);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%; padding: 0.6rem 0.8rem; font-size: 0.9rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
 }
-
-.ui-input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
-}
-
-.ui-input::placeholder {
-  color: var(--text3);
-}
-
-.ui-input--error {
-  border-color: var(--red);
-  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.1);
-}
-
-.ui-input-error {
-  font-size: 0.8rem;
-  color: var(--red);
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
+.ui-input::placeholder { color: var(--ink-3); }
+.ui-input:hover { border-color: #bfc5cf; }
+.ui-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(17, 19, 24, 0.08); }
+.ui-input--error { border-color: var(--lost); }
+.ui-input-error { font-size: 0.78rem; color: #be123c; }

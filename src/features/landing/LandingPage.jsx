@@ -2,15 +2,19 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./LandingPage.css";
 
+// Reveals an element the first time it scrolls into view
 function useInView(threshold = 0.15) {
   const ref = useRef(null);
-  const [inView, setInView] = useState(false);
+  // Browsers without IntersectionObserver show content straight away
+  const [inView, setInView] = useState(() => typeof IntersectionObserver === "undefined");
   useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
     const obs = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) setInView(true); },
       { threshold }
     );
-    if (ref.current) obs.observe(ref.current);
+    obs.observe(el);
     return () => obs.disconnect();
   }, [threshold]);
   return [ref, inView];
@@ -23,197 +27,161 @@ const TEAM = [
   "Every voice that stood with Arete",
 ];
 
+const STATS = [
+  { value: "136+", label: "Delegates engaged" },
+  { value: "5", label: "Colleges reached" },
+  { value: "Weeks", label: "of dedication" },
+  { value: "1", label: "unified vision" },
+];
+
 export function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [heroRef, heroInView] = useInView(0.1);
-  const [gratitudeRef, gratitudeInView] = useInView(0.1);
-  const [teamRef, teamInView] = useInView(0.1);
-  const [journeyRef, journeyInView] = useInView(0.1);
-  const [closingRef, closingInView] = useInView(0.1);
+  const [heroRef, heroIn] = useInView(0.05);
+  const [statsRef, statsIn] = useInView(0.2);
+  const [gratRef, gratIn] = useInView(0.15);
+  const [teamRef, teamIn] = useInView(0.15);
+  const [journeyRef, journeyIn] = useInView(0.15);
+  const [closeRef, closeIn] = useInView(0.3);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <div className="lp">
-
-      {/* Nav */}
-      <nav className={`lp-nav ${scrolled ? "lp-nav--scrolled" : ""}`}>
-        <span className="lp-nav-brand">
-          Pontifex<span className="lp-nav-gold"> · Arete in Action</span>
-        </span>
-        <div className="lp-nav-links">
-          <a href="#gratitude" className="lp-nav-link">Gratitude</a>
-          <a href="#journey" className="lp-nav-link">The Journey</a>
-          <Link to="/login" className="lp-nav-cta">Team Login</Link>
+      <header className={`lp-nav ${scrolled ? "is-scrolled" : ""}`}>
+        <div className="lp-nav-inner">
+          <span className="lp-brand">
+            Pontifex <span className="lp-brand-sub">Arete in Action</span>
+          </span>
+          <nav className="lp-nav-links">
+            <a href="#gratitude">Gratitude</a>
+            <a href="#journey">The journey</a>
+            <Link to="/login" className="lp-btn lp-btn--dark">Team login</Link>
+          </nav>
+          <button type="button" className="lp-menu-btn" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+            <span className={menuOpen ? "is-open" : ""} />
+          </button>
         </div>
-        <button
-          className="lp-nav-hamburger"
-          onClick={() => setMenuOpen((o) => !o)}
-          aria-label="Toggle menu"
-        >
-          <span className={`lp-ham-line ${menuOpen ? "lp-ham-open-1" : ""}`} />
-          <span className={`lp-ham-line ${menuOpen ? "lp-ham-open-2" : ""}`} />
-          <span className={`lp-ham-line ${menuOpen ? "lp-ham-open-3" : ""}`} />
-        </button>
-      </nav>
+        {menuOpen && (
+          <div className="lp-mobile-menu">
+            <a href="#gratitude" onClick={closeMenu}>Gratitude</a>
+            <a href="#journey" onClick={closeMenu}>The journey</a>
+            <Link to="/login" className="lp-btn lp-btn--dark" onClick={closeMenu}>Team login</Link>
+          </div>
+        )}
+      </header>
 
-      {menuOpen && (
-        <div className="lp-mobile-menu">
-          <a href="#gratitude" className="lp-mobile-link" onClick={() => setMenuOpen(false)}>Gratitude</a>
-          <a href="#journey" className="lp-mobile-link" onClick={() => setMenuOpen(false)}>The Journey</a>
-          <Link to="/login" className="lp-mobile-cta" onClick={() => setMenuOpen(false)}>Team Login</Link>
-        </div>
-      )}
-
-      {/* Hero — full screen with image */}
       <section className="lp-hero" ref={heroRef}>
-        <div className="lp-hero-bg">
-          <img
-            src="/images/javas1.jpg"
-            alt="Javas Abich"
-            className="lp-hero-bg-img"
-          />
-          <div className="lp-hero-overlay" />
-        </div>
-        <div className={`lp-hero-content ${heroInView ? "lp-fade-up" : "lp-hidden"}`}>
-          <p className="lp-hero-tag">JKUSA 2026 · Academic Affairs Secretary</p>
-          <h1 className="lp-hero-name">
-            Thank<br />
-            <span className="lp-hero-name-gold">You.</span>
+        <div className={`lp-hero-text reveal ${heroIn ? "is-in" : ""}`}>
+          <p className="lp-eyebrow">JKUSA 2026 · Academic Affairs Secretary</p>
+          <h1 className="lp-title">
+            Thank <span>you.</span>
           </h1>
-          <div className="lp-hero-rule" />
-          <p className="lp-hero-slogan">
-            We ran with everything we had.<br />
+          <p className="lp-lead">
+            We ran with everything we had.
+            <br />
             Arete in Action — always.
           </p>
-          <a href="#gratitude" className="lp-btn-outline-light">Read our message</a>
+          <a href="#gratitude" className="lp-btn lp-btn--outline">Read our message</a>
         </div>
-        <div className="lp-hero-scroll-hint">
-          <span className="lp-hero-scroll-line" />
+        <div className={`lp-hero-photo reveal ${heroIn ? "is-in" : ""}`}>
+          <img src="/images/javas1.jpg" alt="Javas Abich" />
         </div>
       </section>
 
-      {/* Stats — what the campaign achieved */}
-      <section className="lp-stats">
-        {[
-          { value: "136+", label: "Delegates Engaged" },
-          { value: "5", label: "Colleges Reached" },
-          { value: "Weeks", label: "of Dedication" },
-          { value: "1", label: "Unified Vision" },
-        ].map((s) => (
-          <div key={s.label} className="lp-stat">
+      <section className="lp-stats" ref={statsRef}>
+        {STATS.map((s, i) => (
+          <div key={s.label} className={`lp-stat reveal ${statsIn ? "is-in" : ""}`} style={{ transitionDelay: `${i * 80}ms` }}>
             <span className="lp-stat-value">{s.value}</span>
             <span className="lp-stat-label">{s.label}</span>
           </div>
         ))}
       </section>
 
-      {/* Gratitude message */}
-      <section className="lp-gratitude" id="gratitude" ref={gratitudeRef}>
-        <div className={`lp-gratitude-inner ${gratitudeInView ? "lp-fade-up" : "lp-hidden"}`}>
-          <p className="lp-section-tag">A Message from Javas</p>
-          <h2 className="lp-section-heading">
-            The Campaign Is Over.<br />
-            <span className="lp-gold">The Gratitude Is Not.</span>
+      <section className="lp-gratitude" id="gratitude" ref={gratRef}>
+        <div className={`lp-gratitude-text reveal ${gratIn ? "is-in" : ""}`}>
+          <p className="lp-eyebrow">A message from Javas</p>
+          <h2 className="lp-heading">
+            The campaign is over.
+            <br />
+            <span>The gratitude is not.</span>
           </h2>
-          <div className="lp-gratitude-body">
-            <p>
-              To every person who believed in Arete in Action — thank you.
-              Not the kind of thank you that is said in passing, but the kind
-              that is felt deeply and carried forward. You gave this campaign
-              meaning that goes far beyond any election result.
-            </p>
-            <p>
-              We knocked on every door we could find. We made calls at odd hours.
-              We showed up for every college, every delegate, every conversation.
-              That is not nothing. That is everything.
-            </p>
-            <p>
-              The outcome did not go our way. But the standard we held ourselves
-              to — the standard of Arete — that does not change with a result.
-              Excellence was never about winning. It was always about how we ran.
-            </p>
-            <p className="lp-gratitude-sign">
-              — Javas Abich
-            </p>
-          </div>
+          <p>
+            To every person who believed in Arete in Action — thank you.
+            Not the kind of thank you that is said in passing, but the kind
+            that is felt deeply and carried forward. You gave this campaign
+            meaning that goes far beyond any election result.
+          </p>
+          <p>
+            We knocked on every door we could find. We made calls at odd hours.
+            We showed up for every college, every delegate, every conversation.
+            That is not nothing. That is everything.
+          </p>
+          <p>
+            The outcome did not go our way. But the standard we held ourselves
+            to — the standard of Arete — that does not change with a result.
+            Excellence was never about winning. It was always about how we ran.
+          </p>
+          <p className="lp-sign">— Javas Abich</p>
         </div>
-        <div className={`lp-gratitude-img-wrap ${gratitudeInView ? "lp-fade-left" : "lp-hidden"}`}>
-          <img
-            src="/images/javas2.jpg"
-            alt="Javas Abich — the campaign journey"
-            className="lp-gratitude-img"
-          />
-          <div className="lp-gratitude-img-caption">
-            <span>The Candidate</span>
-            <span className="lp-gratitude-img-caption-sub">JKUSA 2026</span>
-          </div>
+        <figure className={`lp-gratitude-photo reveal ${gratIn ? "is-in" : ""}`}>
+          <img src="/images/javas2.jpg" alt="Javas Abich — the campaign journey" />
+          <figcaption>
+            <span>The candidate</span>
+            <span>JKUSA 2026</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section className="lp-team" id="team" ref={teamRef}>
+        <div className={`lp-team-head reveal ${teamIn ? "is-in" : ""}`}>
+          <p className="lp-eyebrow">Our people</p>
+          <h2 className="lp-heading">
+            This was never <span>one person.</span>
+          </h2>
+          <p className="lp-lead">
+            Every number on that dashboard represented a human being who gave
+            their time, their voice, and their trust. This page is for them.
+          </p>
+        </div>
+        <div className="lp-team-grid">
+          {TEAM.map((line, i) => (
+            <div key={line} className={`lp-team-card reveal ${teamIn ? "is-in" : ""}`} style={{ transitionDelay: `${i * 100}ms` }}>
+              <span className="lp-team-num">{String(i + 1).padStart(2, "0")}</span>
+              <p>{line}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Team acknowledgement */}
-      <section className="lp-team-section" id="team" ref={teamRef}>
-        <div className="lp-team-section-inner">
-          <div className={`lp-team-header ${teamInView ? "lp-fade-up" : "lp-hidden"}`}>
-            <p className="lp-section-tag lp-section-tag--light">Our People</p>
-            <h2 className="lp-section-heading lp-section-heading--light">
-              This Was Never <span className="lp-gold">One Person.</span>
-            </h2>
-            <p className="lp-team-intro">
-              Every number on that dashboard represented a human being who gave
-              their time, their voice, and their trust. This page is for them.
-            </p>
-          </div>
-          <div className="lp-team-cards">
-            {TEAM.map((line, i) => (
-              <div
-                key={i}
-                className={`lp-team-card ${teamInView ? "lp-fade-up" : "lp-hidden"}`}
-                style={{ animationDelay: `${i * 0.12}s` }}
-              >
-                <div className="lp-team-card-num">{String(i + 1).padStart(2, "0")}</div>
-                <p className="lp-team-card-text">{line}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Journey — image full bleed with quote */}
       <section className="lp-journey" id="journey" ref={journeyRef}>
-        <div className="lp-journey-img-wrap">
-          <img
-            src="/images/javas3.jpg"
-            alt="Javas Abich — Arete in Action campaign"
-            className="lp-journey-img"
-          />
-          <div className="lp-journey-overlay" />
-          <div className={`lp-journey-quote ${journeyInView ? "lp-fade-up" : "lp-hidden"}`}>
-            <span className="lp-journey-quote-mark">"</span>
-            <p className="lp-journey-quote-text">
-              Excellence is a discipline,<br />not a destination.
-            </p>
-            <p className="lp-journey-quote-attr">— Arete in Action</p>
-          </div>
-        </div>
-        <div className={`lp-journey-content ${journeyInView ? "lp-fade-left" : "lp-hidden"}`}>
-          <p className="lp-section-tag lp-section-tag--light">What We Built</p>
-          <h2 className="lp-journey-heading">
-            136 Delegates.<br />5 Colleges.<br />
-            <span className="lp-gold">One Standard.</span>
+        <figure className={`lp-journey-photo reveal ${journeyIn ? "is-in" : ""}`}>
+          <img src="/images/javas3.jpg" alt="Javas Abich — Arete in Action campaign" />
+          <blockquote>
+            <p>Excellence is a discipline, not a destination.</p>
+            <cite>— Arete in Action</cite>
+          </blockquote>
+        </figure>
+        <div className={`lp-journey-text reveal ${journeyIn ? "is-in" : ""}`}>
+          <p className="lp-eyebrow">What we built</p>
+          <h2 className="lp-heading">
+            136 delegates. 5 colleges.
+            <br />
+            <span>One standard.</span>
           </h2>
-          <p className="lp-journey-text">
+          <p>
             In the weeks of this campaign, the Pontifex team built something
             real — a system, a network, and a culture of accountability that
             did not exist before. That infrastructure belongs to every person
             who contributed to it.
           </p>
-          <p className="lp-journey-text">
+          <p>
             The relationships formed across colleges, the conversations had
             in corridors and lecture halls, the commitment shown by every
             team member — these are not erased by a result. They are the
@@ -222,37 +190,28 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Closing */}
-      <section className="lp-closing" ref={closingRef}>
-        <div className={`lp-closing-inner ${closingInView ? "lp-fade-up" : "lp-hidden"}`}>
-          <div className="lp-closing-rule" />
-          <h2 className="lp-closing-heading">
-            Arete in Action.<br />
-            <span className="lp-gold">Always.</span>
+      <section className="lp-closing" ref={closeRef}>
+        <div className={`lp-closing-inner reveal ${closeIn ? "is-in" : ""}`}>
+          <h2 className="lp-closing-title">
+            Arete in Action. <span>Always.</span>
           </h2>
-          <p className="lp-closing-text">
+          <p>
             The campaign is complete. The standard lives on.
             Thank you for every moment of this journey.
           </p>
-          <div className="lp-closing-rule" />
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="lp-footer">
         <div className="lp-footer-inner">
           <div>
             <p className="lp-footer-name">Javas Abich</p>
-            <p className="lp-footer-slogan">Arete in Action · JKUSA 2026</p>
+            <p className="lp-footer-sub">Arete in Action · JKUSA 2026</p>
           </div>
-          <Link to="/login" className="lp-nav-cta">Team Login</Link>
+          <Link to="/login" className="lp-btn lp-btn--dark">Team login</Link>
         </div>
-        <div className="lp-footer-line" />
-        <p className="lp-footer-copy">
-          Pontifex Campaign HQ · JKUSA 2026 Student Election · Thank you.
-        </p>
+        <p className="lp-footer-copy">Pontifex Campaign HQ · JKUSA 2026 Student Election · Thank you.</p>
       </footer>
-
     </div>
   );
 }

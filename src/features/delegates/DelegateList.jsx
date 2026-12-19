@@ -115,9 +115,8 @@ export function DelegateList({ rows, onRowClick, selectedIds, onToggle, onToggle
           {pageRows.map((d, index) => (
             <tr
               key={d.id}
-              className="delegate-list-row"
               onClick={() => onRowClick(d)}
-              style={selectedIds?.has(d.id) ? { background: "rgba(201,168,76,0.08)" } : undefined}
+              className={`delegate-list-row ${selectedIds?.has(d.id) ? "is-selected" : ""}`}
             >
               {canSelect ? (
                 <td onClick={(e) => e.stopPropagation()}>

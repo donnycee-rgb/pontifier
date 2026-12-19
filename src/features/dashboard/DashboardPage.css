@@ -1,33 +1,10 @@
-.dashboard-grid {
-  margin-top: 1.25rem;
-  display: grid;
-  gap: 1.25rem;
+.dashboard-page { display: flex; flex-direction: column; gap: 1.25rem; }
+.dashboard-refresh { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; font-size: 0.78rem; color: var(--ink-3); margin-top: -0.5rem; }
+.dashboard-grid, .dashboard-grid-bottom { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 1100px) {
+  .dashboard-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .dashboard-grid-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
-
-@media (min-width: 1024px) {
-  .dashboard-grid {
-    grid-template-columns: 1.5fr 1fr;
-    align-items: start;
-  }
-}
-
-.dashboard-grid-bottom {
-  margin-top: 1.25rem;
-  display: grid;
-  gap: 1.25rem;
-}
-
-@media (min-width: 1024px) {
-  .dashboard-grid-bottom {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-}
-
-.dashboard-recent {
-  margin-top: 1.25rem;
-}
-.dashboard-refresh {
-  display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem;
-  margin: 0.5rem 0 0.75rem; font-size: 0.78rem; color: var(--text2);
-}
+.dashboard-recent { min-width: 0; }
+.dashboard-recent .card { padding: 1.4rem 1.5rem 1.2rem; }
+.dashboard-recent .chart-card-title { display: block; margin-bottom: 1rem; }
