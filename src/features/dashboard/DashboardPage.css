@@ -13,3 +13,16 @@
 .recent-action { font-size: 0.8125rem; color: var(--ink-2); }
 .dashboard-recent .card { padding: 1.4rem 1.5rem 1.2rem; }
 .dashboard-recent .chart-card-title { display: block; margin-bottom: 1rem; }
+
+/* Recent activity: table on larger screens, cards on phones */
+.recent-mobile { display: none; }
+@media (max-width: 720px) {
+  .recent-desktop { display: none; }
+  .recent-mobile { display: flex; flex-direction: column; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+  .recent-item { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.65rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+  .recent-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+  .recent-item-top .recent-delegate { min-width: 0; overflow-wrap: anywhere; }
+  .recent-item-top .ui-badge { flex: none; }
+  .recent-item-meta { display: flex; flex-wrap: wrap; gap: 0.1rem 0.75rem; font-size: 0.78rem; color: var(--ink-2); }
+  .recent-empty { color: var(--ink-3); font-size: 0.9rem; padding: 0.5rem 0; }
+}

@@ -1,5 +1,6 @@
 import { Badge } from "../../components/ui/Badge";
 import { RegisterCell } from "./RegisterCell";
+import { RegisterCards } from "./RegisterCards";
 import { formatDateOnly } from "../../utils/helpers";
 import { delegateStatusLabel } from "../../utils/statusFormat";
 import "./RegisterTable.css";
@@ -21,6 +22,7 @@ export function RegisterTable({
   readOnly,
 }) {
   return (
+    <>
     <div className="register-table-wrap">
       <table className="register-table">
         <thead>
@@ -78,5 +80,15 @@ export function RegisterTable({
         </tbody>
       </table>
     </div>
+    <RegisterCards
+      dates={dates}
+      todayStr={todayStr}
+      delegates={delegates}
+      pendingByDelegate={pendingByDelegate}
+      onRequestTick={onRequestTick}
+      onSelectOutcome={onSelectOutcome}
+      readOnly={readOnly}
+    />
+    </>
   );
 }

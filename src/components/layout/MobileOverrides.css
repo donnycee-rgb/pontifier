@@ -1,0 +1,35 @@
+/* Small-phone tidy-ups for the signed-in app. Selectors start with .app-shell so they win over page styles. */
+@media (max-width: 899px) {
+  /* Safety net: nothing may push the page sideways. clip keeps sticky headers working. */
+  .app-shell .app-main { overflow-x: clip; }
+  /* The top bar already names the page on phones */
+  .app-shell .page-title { display: none; }
+  .app-shell .page-sub { margin-top: 0; }
+}
+
+@media (max-width: 480px) {
+  .app-shell .app-content { padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 1rem; }
+  .app-shell .card { padding: 1rem; }
+  .app-shell .panel { padding: 0.75rem; }
+  .app-shell .page-sub { font-size: 0.8rem; margin-bottom: 1rem; }
+
+  /* Dashboard */
+  .app-shell .top-canvassers { padding: 1rem; }
+  .app-shell .dashboard-recent .card { padding: 1rem; }
+  .app-shell .stats-row, .app-shell .analytics-stats-row { gap: 0.6rem; }
+  .app-shell .stat-card { padding: 0.75rem 0.8rem 0.85rem; }
+  .app-shell .stat-card-value { font-size: 1.3rem; }
+  .app-shell .chart-donut-chart { height: 180px; }
+  .app-shell .chart-card-head { gap: 0.5rem; }
+
+  /* Team cards */
+  .app-shell .team-card { padding: 0.9rem; }
+  .app-shell .team-card-name { overflow-wrap: anywhere; }
+  .app-shell .team-card-stats dd { font-size: 1rem; }
+  .app-shell .team-card-stats > div + div { padding-left: 0.5rem; }
+}
+
+@media (max-width: 360px) {
+  .app-shell .stat-card-label, .app-shell .analytics-stat-label { font-size: 0.72rem; }
+  .app-shell .analytics-stat-value { font-size: 1.15rem; }
+}

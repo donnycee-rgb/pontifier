@@ -23,3 +23,16 @@
 }
 .ui-modal-close:hover { background: var(--accent-soft); color: var(--ink); }
 .ui-modal-body { padding: 1.25rem; overflow: auto; }
+
+/* Phones: modals slide up from the bottom as a sheet, using the full width */
+@media (max-width: 600px) {
+  .ui-modal-backdrop { align-items: flex-end; padding: 0; }
+  .ui-modal, .ui-modal--wide {
+    width: 100%; max-height: 92vh; max-height: 92dvh;
+    border-radius: 18px 18px 0 0; border-bottom: none;
+    animation: sheet-up 0.28s var(--ease) both;
+  }
+  .ui-modal-header { padding: 0.9rem 1rem; position: sticky; top: 0; background: var(--surface); border-radius: 18px 18px 0 0; }
+  .ui-modal-body { padding: 1rem; padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; }
+}
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }

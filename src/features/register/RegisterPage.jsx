@@ -121,7 +121,7 @@ export function RegisterPage() {
     <div className="register-page">
       <h1 className="page-title">Register</h1>
       <p className="page-sub">
-        Daily contact sheet · Today is the rightmost column · Tick and record outcome for each delegate you reach.
+        Daily contact sheet · <span className="register-sub-desktop">Today is the rightmost column · </span>Tick and record outcome for each delegate you reach.
       </p>
 
       {error ? <p className="login-error">{error}</p> : null}

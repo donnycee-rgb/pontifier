@@ -59,3 +59,43 @@
 .analytics-meter-track { width: 96px; height: 4px; border-radius: var(--radius-xs); background: var(--accent-soft); overflow: hidden; }
 .analytics-meter-fill { display: block; height: 100%; background: var(--ink); border-radius: var(--radius-xs); transform-origin: left; animation: growX 0.9s var(--ease) both; }
 @keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Phones: cards replace the two tables; tap a card for every figure */
+.analytics-cards { display: none; }
+@media (max-width: 720px) {
+  .analytics-table-wrap { display: none; }
+  .analytics-cards { display: flex; flex-direction: column; gap: 0.55rem; }
+  .analytics-section { padding: 1rem; }
+  .analytics-days { gap: 0.35rem; }
+  .analytics-day-track { height: 140px; }
+
+  .analytics-sortbar { display: flex; align-items: center; gap: 0.35rem; justify-content: flex-end; }
+  .analytics-sortbar select {
+    flex: 1; min-width: 0; padding: 0.5rem 0.6rem; font: inherit; font-size: 0.85rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  }
+  .analytics-sortbar-dir {
+    width: 36px; height: 36px; display: grid; place-items: center; font-size: 0.7rem; color: var(--ink-2);
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  }
+
+  .analytics-card {
+    width: 100%; display: flex; flex-direction: column; gap: 0.3rem; padding: 0.75rem 0.85rem; text-align: left;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .analytics-card:active { background: var(--surface-2); }
+  .analytics-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+  .analytics-card-who { display: flex; align-items: center; min-width: 0; }
+  .analytics-card-who .analytics-name { overflow-wrap: anywhere; }
+  .analytics-card-value { font-family: var(--display); font-size: 1.2rem; font-weight: 650; color: var(--ink); }
+  .analytics-card-name { font-size: 0.85rem; color: var(--ink-2); }
+  .analytics-card-meter { width: 100%; }
+  .analytics-card-foot { font-size: 0.72rem; color: var(--ink-3); }
+
+  .analytics-detail { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+  .analytics-detail-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0.85rem; border-bottom: 1px solid var(--line); }
+  .analytics-detail-row:last-child { border-bottom: none; }
+  .analytics-detail dt { font-size: 0.82rem; color: var(--ink-3); }
+  .analytics-detail dd { margin: 0; font-family: var(--display); font-weight: 650; color: var(--ink); }
+}

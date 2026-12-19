@@ -3,6 +3,7 @@ import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { BottomNav } from "./BottomNav";
 import "./AppLayout.css";
+import "./MobileOverrides.css";
 
 // One title per route, matching the navigation label so the header and navigation always agree
 const titles = {

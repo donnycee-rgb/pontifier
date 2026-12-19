@@ -124,3 +124,18 @@ section { padding: 0 1.25rem; }
 .lp-join .lp-team-card p { margin: 0; }
 .lp-brand { display: inline-flex; align-items: center; gap: 0.5rem; }
 .lp-brand-mark { border-radius: 7px; }
+
+/* Small phones */
+@media (max-width: 400px) {
+  .lp-nav-inner { padding: 0 1rem; height: 58px; }
+  section { padding-left: 1rem; padding-right: 1rem; }
+  .lp-hero { padding-top: 2.5rem; padding-bottom: 2.5rem; gap: 2rem; }
+  .lp-title { font-size: clamp(2.6rem, 14vw, 3.2rem); }
+  .lp-gratitude, .lp-journey { padding-top: 3.5rem; padding-bottom: 3.5rem; gap: 2rem; }
+  .lp-team, .lp-closing { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+  .lp-team-card { min-height: 0; padding: 1.2rem; gap: 1.2rem; }
+  .lp-stat { padding: 1.4rem 0.5rem; }
+  .lp-journey-photo blockquote { left: 0.75rem; right: 0.75rem; bottom: 0.75rem; padding: 0.85rem 1rem; }
+  .lp-footer { padding-left: 1rem; padding-right: 1rem; }
+  .lp-mobile-menu { padding-left: 1rem; padding-right: 1rem; }
+}

@@ -17,6 +17,7 @@ export function RecentActivity({ rows }) {
   return (
     <div className="card">
       <h3 className="chart-card-title">Recent register activity</h3>
+      <div className="recent-desktop">
       <Table>
         <thead>
           <tr>
@@ -55,6 +56,28 @@ export function RecentActivity({ rows }) {
           ))}
         </tbody>
       </Table>
+      </div>
+
+      {/* Phones: one compact card per entry */}
+      <ul className="recent-mobile">
+        {list.length === 0 ? <li className="recent-empty">No activity yet.</li> : null}
+        {list.map((r) => (
+          <li key={r.id} className="recent-item">
+            <div className="recent-item-top">
+              <span className="recent-delegate">{r.delegate_name}</span>
+              {r.outcome ? (
+                <Badge variant={outcomeVariant(r.outcome)}>{outcomeLabel(r.outcome)}</Badge>
+              ) : null}
+            </div>
+            <div className="recent-item-meta">
+              <span>{r.contacted_by_name || "—"}</span>
+              <span>{r.was_contacted ? "Contact" : "Logged"}</span>
+              {r.college_name ? <span className="mono">{r.college_name}</span> : null}
+            </div>
+            <div className="recent-time mono">{formatDateTime(r.created_at)}</div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

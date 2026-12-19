@@ -19,3 +19,12 @@
 }
 .register-search:focus { outline: none; border-color: var(--ink-2); box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06); }
 .register-toolbar-end { margin-left: auto; }
+
+@media (max-width: 720px) {
+  .register-sub-desktop { display: none; }
+  .register-toolbar { padding: 0.7rem; gap: 0.6rem; }
+  .register-filter { width: 100%; }
+  .register-filter-select { flex: 1; min-width: 0; }
+  .register-search { min-width: 0; max-width: none; flex: 1 1 100%; }
+  .register-toolbar-end { margin-left: 0; }
+}

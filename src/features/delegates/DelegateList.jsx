@@ -87,6 +87,7 @@ export function DelegateList({ rows, onRowClick, selectedIds, onToggle, onToggle
 
   return (
     <>
+      <div className="delegate-list-desktop">
       <Table>
         <thead>
           <tr>
@@ -150,6 +151,88 @@ export function DelegateList({ rows, onRowClick, selectedIds, onToggle, onToggle
           ) : null}
         </tbody>
       </Table>
+      </div>
+
+      {/* Phones: one card per delegate. Tap a card to open the full profile. */}
+      <div className="delegate-list-mobile">
+        <div className="delegate-cards-tools">
+          {canSelect ? (
+            <label className="delegate-cards-selectall">
+              <input
+                type="checkbox"
+                checked={allOnPageSelected}
+                onChange={() => onToggleAll(pageRows.map((d) => d.id), !allOnPageSelected)}
+              />
+              <span>Select page</span>
+            </label>
+          ) : <span />}
+          <div className="delegate-cards-sort">
+            <label className="sr-only" htmlFor="delegate-sort">Sort by</label>
+            <select
+              id="delegate-sort"
+              value={sortField}
+              onChange={(e) => { setSortField(e.target.value); setSortDir("asc"); setPage(0); }}
+            >
+              <option value="name">Sort: Name</option>
+              <option value="college">Sort: College</option>
+              <option value="status">Sort: Status</option>
+              <option value="follow_up">Sort: Follow-up</option>
+            </select>
+            <button
+              type="button"
+              className="delegate-cards-dir"
+              aria-label={sortDir === "asc" ? "Ascending, tap for descending" : "Descending, tap for ascending"}
+              onClick={() => { setSortDir((d) => (d === "asc" ? "desc" : "asc")); setPage(0); }}
+            >
+              {sortDir === "asc" ? "▲" : "▼"}
+            </button>
+          </div>
+        </div>
+
+        {pageRows.map((d) => (
+          <div
+            key={d.id}
+            role="button"
+            tabIndex={0}
+            className={`delegate-card ${selectedIds?.has(d.id) ? "is-selected" : ""}`}
+            onClick={() => onRowClick(d)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onRowClick(d);
+              }
+            }}
+          >
+            {canSelect ? (
+              <input
+                type="checkbox"
+                className="delegate-card-check"
+                aria-label={`Select ${d.name}`}
+                checked={selectedIds?.has(d.id) ?? false}
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => onToggle(d.id)}
+              />
+            ) : null}
+            <div className="delegate-card-body">
+              <div className="delegate-card-top">
+                <span className="delegate-card-name">{d.name}</span>
+                <Badge variant={statusVariant(d.status)}>{delegateStatusLabel(d.status)}</Badge>
+              </div>
+              <div className="delegate-card-meta mono">
+                <span>{d.college_code || d.college_name || "—"}</span>
+                <span>{d.contact || "No phone"}</span>
+              </div>
+              <div className="delegate-card-follow">
+                <span>Follow-up</span>
+                {followUpBadge(d.next_follow_up, today)}
+              </div>
+            </div>
+          </div>
+        ))}
+        {pageRows.length === 0 ? (
+          <p className="delegate-cards-empty">No delegates match these filters.</p>
+        ) : null}
+      </div>
 
       {sorted.length > PAGE_SIZE ? (
         <div className="delegate-list-pager">

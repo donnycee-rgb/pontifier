@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../../services/api.js";
 import { useRealtime } from "../../hooks/useRealtime";
+import { Modal } from "../../components/ui/Modal";
 import "./AnalyticsPage.css";
 
 function unwrap(res) {
@@ -50,7 +51,14 @@ function useSort(rows, defaultKey, defaultDir = "desc") {
       setSortDir("desc");
     }
   }
-  return { sorted, sortKey, sortDir, toggle };
+  function setKey(key) {
+    setSortKey(key);
+    setSortDir("desc");
+  }
+  function flip() {
+    setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+  }
+  return { sorted, sortKey, sortDir, toggle, setKey, flip };
 }
 
 function SortHeader({ label, k, sort, align = "right" }) {
@@ -62,6 +70,41 @@ function SortHeader({ label, k, sort, align = "right" }) {
         <span className="analytics-th-arrow" aria-hidden="true">{active ? (sort.sortDir === "asc" ? "▲" : "▼") : ""}</span>
       </button>
     </th>
+  );
+}
+
+// Phones: a sort dropdown replaces the clickable table headings
+function MobileSort({ sort, options }) {
+  return (
+    <div className="analytics-sortbar">
+      <select aria-label="Sort by" value={sort.sortKey} onChange={(e) => sort.setKey(e.target.value)}>
+        {options.map(([key, label]) => (
+          <option key={key} value={key}>Sort: {label}</option>
+        ))}
+      </select>
+      <button
+        type="button"
+        className="analytics-sortbar-dir"
+        aria-label={sort.sortDir === "asc" ? "Ascending, tap for descending" : "Descending, tap for ascending"}
+        onClick={sort.flip}
+      >
+        {sort.sortDir === "asc" ? "▲" : "▼"}
+      </button>
+    </div>
+  );
+}
+
+// The full set of figures shown in the sheet when a card is tapped
+function DetailList({ rows }) {
+  return (
+    <dl className="analytics-detail">
+      {rows.map(([label, value]) => (
+        <div key={label} className="analytics-detail-row">
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -128,6 +171,8 @@ function CollegeResponsivenessSection({ colleges }) {
     [colleges]
   );
   const sort = useSort(rows, "reached");
+  const [openLabel, setOpenLabel] = useState(null);
+  const openRow = sort.sorted.find((r) => r.label === openLabel) || null;
 
   if (!colleges?.length) return null;
   return (
@@ -170,6 +215,40 @@ function CollegeResponsivenessSection({ colleges }) {
           </tbody>
         </table>
       </div>
+
+      <div className="analytics-cards">
+        <MobileSort
+          sort={sort}
+          options={[["reached", "Reached %"], ["total", "Delegates"], ["ever", "Ever reached"], ["week", "This week"], ["confirmed", "Confirmed"]]}
+        />
+        {sort.sorted.map((r) => (
+          <button key={r.label} type="button" className="analytics-card" onClick={() => setOpenLabel(r.label)}>
+            <span className="analytics-card-top">
+              <span className="analytics-code">{r.label}</span>
+              <span className="analytics-card-value">{r.reached}%</span>
+            </span>
+            <span className="analytics-card-name">{r.name}</span>
+            <span className="analytics-meter-track analytics-card-meter">
+              <span className="analytics-meter-fill" style={{ width: `${r.reached}%` }} />
+            </span>
+            <span className="analytics-card-foot">{r.ever} of {r.total} delegates reached · tap for more</span>
+          </button>
+        ))}
+      </div>
+
+      <Modal open={Boolean(openRow)} onClose={() => setOpenLabel(null)} title={openRow ? `${openRow.label} · ${openRow.name}` : ""}>
+        {openRow ? (
+          <DetailList
+            rows={[
+              ["Delegates", openRow.total],
+              ["Ever reached", openRow.ever],
+              ["Reached %", `${openRow.reached}%`],
+              ["Contacted this week", openRow.week],
+              ["Confirmed", openRow.confirmed],
+            ]}
+          />
+        ) : null}
+      </Modal>
     </div>
   );
 }
@@ -203,6 +282,8 @@ function TeamPerformanceSection({ members }) {
     [members]
   );
   const sort = useSort(rows, "total");
+  const [openId, setOpenId] = useState(null);
+  const openRow = sort.sorted.find((r) => r.id === openId) || null;
 
   if (!members?.length) return null;
   return (
@@ -246,6 +327,44 @@ function TeamPerformanceSection({ members }) {
           </tbody>
         </table>
       </div>
+
+      <div className="analytics-cards">
+        <MobileSort
+          sort={sort}
+          options={[["total", "Contacts"], ["confirmed", "Confirmed"], ["conversion", "Conversion"], ["today", "Today"], ["week", "This week"], ["assigned", "Assigned"]]}
+        />
+        {sort.sorted.map((r, i) => (
+          <button key={r.id} type="button" className="analytics-card" onClick={() => setOpenId(r.id)}>
+            <span className="analytics-card-top">
+              <span className="analytics-card-who">
+                <span className="analytics-rank">{i + 1}</span>
+                <span className="analytics-name analytics-name--strong">{r.label}</span>
+              </span>
+              <span className="analytics-card-value">{r.total}</span>
+            </span>
+            <span className="analytics-card-name analytics-role">{r.role}</span>
+            <span className="analytics-card-foot">
+              {r.confirmed} confirmed · {r.total > 0 ? `${r.conversion}%` : "—"} conversion · tap for more
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <Modal open={Boolean(openRow)} onClose={() => setOpenId(null)} title={openRow?.label || ""}>
+        {openRow ? (
+          <DetailList
+            rows={[
+              ["Role", <span key="r" className="analytics-role">{openRow.role}</span>],
+              ["Assigned delegates", openRow.assigned],
+              ["Contacts today", openRow.today],
+              ["Contacts this week", openRow.week],
+              ["Total contacts", openRow.total],
+              ["Confirmed", openRow.confirmed],
+              ["Conversion", openRow.total > 0 ? `${openRow.conversion}%` : "—"],
+            ]}
+          />
+        ) : null}
+      </Modal>
     </div>
   );
 }
