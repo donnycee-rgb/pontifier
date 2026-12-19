@@ -1,8 +1,8 @@
 // Campaign HQ service worker: lets the app open offline and keeps the install prompt working.
 // Pages and assets are network-first, so new deployments show up immediately.
 // The API is never cached here; offline actions are queued by the app itself (see services/outbox.js).
-const CACHE = "campaign-hq-shell-v1";
-const SHELL = ["/", "/favicon.svg", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE = "campaign-hq-shell-v2";
+const SHELL = ["/", "/favicon.svg", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
