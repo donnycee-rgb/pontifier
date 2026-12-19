@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./LandingPage.css";
+import { BrandMark } from "../../components/ui/BrandMark";
 
 // Reveals an element the first time it scrolls into view
 function useInView(threshold = 0.15) {
@@ -66,7 +67,8 @@ export function LandingPage() {
       <header className={`lp-nav ${scrolled ? "is-scrolled" : ""}`}>
         <div className="lp-nav-inner">
           <span className="lp-brand">
-            Pontifex <span className="lp-brand-sub">Arete in Action</span>
+            <BrandMark size={28} className="lp-brand-mark" />
+            <span>Pontifex <span className="lp-brand-sub">Arete in Action</span></span>
           </span>
           <nav className="lp-nav-links">
             <a href="#welcome">Welcome</a>

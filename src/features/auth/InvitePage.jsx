@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import { BrandMark } from "../../components/ui/BrandMark";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { Button } from "../../components/ui/Button";
 import { passwordStrength } from "../../utils/helpers";
@@ -75,6 +76,7 @@ export function InvitePage() {
 
         {status === "ready" && invite ? (
           <>
+            <BrandMark size={44} className="login-brand-mark" />
             <h1 className="change-pw-title">Welcome, {(invite.name || "").split(" ")[0] || "there"}</h1>
             <p className="change-pw-lead">
               Set your password to join the team. Account: <span className="mono">{invite.email}</span>

@@ -10,7 +10,8 @@
 .sidebar--open { transform: translateX(0); box-shadow: 0 0 40px rgba(17, 19, 24, 0.12); }
 @media (min-width: 900px) { .sidebar { transform: none; } }
 
-.sidebar-brand { padding: 1.6rem 1.35rem 1.25rem; }
+.sidebar-brand { padding: 1.4rem 1.35rem 1.2rem; display: flex; align-items: center; gap: 0.7rem; }
+.sidebar-brand .brand-mark { flex: none; border-radius: 8px; }
 .sidebar-brand-title { font-family: var(--display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 .sidebar-brand-slogan { margin-top: 0.2rem; font-size: 0.68rem; color: var(--ink-3); letter-spacing: 0.12em; text-transform: uppercase; }
 

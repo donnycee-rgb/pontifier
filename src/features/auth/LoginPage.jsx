@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
+import { BrandMark } from "../../components/ui/BrandMark";
 import { useAuth } from "./AuthContext";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
@@ -57,6 +58,7 @@ export function LoginPage() {
     <div className="login-page">
       <div className="login-card-wrap">
         <div className="login-card">
+          <BrandMark size={44} className="login-brand-mark" />
           <h1 className="login-title">Campaign HQ</h1>
           <p className="login-sub">Javas Abich</p>
           <p className="login-slogan mono">Arete in Action</p>

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../features/auth/AuthContext";
 import { Badge } from "../ui/Badge";
+import { BrandMark } from "../ui/BrandMark";
 import "./Sidebar.css";
 
 const linkClass = ({ isActive }) =>
@@ -32,8 +33,11 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
       ) : null}
       <aside className={`sidebar ${mobileOpen ? "sidebar--open" : ""}`}>
         <div className="sidebar-brand">
-          <div className="sidebar-brand-title">Pontifex</div>
-          <div className="sidebar-brand-slogan mono">Arete in Action</div>
+          <BrandMark size={36} />
+          <div>
+            <div className="sidebar-brand-title">Pontifex</div>
+            <div className="sidebar-brand-slogan mono">Arete in Action</div>
+          </div>
         </div>
 
         <nav className="sidebar-nav" aria-label="Main">

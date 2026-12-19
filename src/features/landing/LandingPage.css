@@ -122,3 +122,5 @@ section { padding: 0 1.25rem; }
 .lp-btn--ghost { color: var(--ink-2); background: transparent; border-color: transparent; }
 .lp-btn--ghost:hover { color: var(--ink); background: var(--surface-2); }
 .lp-join .lp-team-card p { margin: 0; }
+.lp-brand { display: inline-flex; align-items: center; gap: 0.5rem; }
+.lp-brand-mark { border-radius: 7px; }
