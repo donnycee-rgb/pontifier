@@ -178,34 +178,6 @@ export function DelegatesPage() {
           </p>
         </div>
 
-        <div className="delegates-actions">
-          {isAdminOrManager && (
-            <>
-              <Button type="button" variant="secondary" onClick={handleTemplate}>↓ Template</Button>
-
-              <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()} disabled={importing}>
-                {importing ? "Importing…" : "↑ Import Excel"}
-              </Button>
-              <input ref={fileInputRef} type="file" accept=".xlsx,.xls" style={{ display: "none" }} onChange={handleImport} />
-
-              <div style={{ position: "relative" }}>
-                <Button type="button" variant="secondary" onClick={() => setExportOpen((o) => !o)}>
-                  ↓ Export ▾
-                </Button>
-                {exportOpen && (
-                  <div className="export-menu">
-                    <button type="button" onClick={() => handleExport("csv")}>Export as CSV</button>
-                    <button type="button" onClick={() => handleExport("xlsx")}>Export as Excel</button>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          {user?.role === "admin" && (
-            <Button type="button" onClick={() => setAddOpen(true)}>Add delegate</Button>
-          )}
-        </div>
       </div>
 
       {importStatus && (
@@ -264,6 +236,35 @@ export function DelegatesPage() {
             <option value="scheduled">Scheduled later</option>
           </select>
         </label>
+
+        {/* Actions live on the same toolbar: utilities grouped together, the primary action last */}
+        <div className="delegates-toolbar-actions">
+          {isAdminOrManager && (
+            <div className="delegates-group">
+              <Button type="button" variant="ghost" onClick={handleTemplate}>Template</Button>
+              <Button type="button" variant="ghost" onClick={() => fileInputRef.current?.click()} disabled={importing}>
+                {importing ? "Importing…" : "Import"}
+              </Button>
+              <input ref={fileInputRef} type="file" accept=".xlsx,.xls" style={{ display: "none" }} onChange={handleImport} />
+
+              <div className="delegates-export">
+                <Button type="button" variant="ghost" onClick={() => setExportOpen((o) => !o)}>
+                  Export ▾
+                </Button>
+                {exportOpen && (
+                  <div className="export-menu">
+                    <button type="button" onClick={() => handleExport("csv")}>Export as CSV</button>
+                    <button type="button" onClick={() => handleExport("xlsx")}>Export as Excel</button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {user?.role === "admin" && (
+            <Button type="button" onClick={() => setAddOpen(true)}>Add delegate</Button>
+          )}
+        </div>
       </div>
 
       {isPending ? <p className="delegates-loading">Loading…</p> : null}

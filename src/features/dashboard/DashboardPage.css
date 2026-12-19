@@ -5,6 +5,11 @@
   .dashboard-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .dashboard-grid-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+.dashboard-loading { color: var(--ink-3); font-size: 0.875rem; margin: 0; }
 .dashboard-recent { min-width: 0; }
+.recent-time { font-size: 0.75rem; color: var(--ink-3); white-space: nowrap; }
+.recent-delegate { font-weight: 550; color: var(--ink); }
+.recent-college { margin-left: 0.5rem; font-size: 0.72rem; color: var(--ink-3); }
+.recent-action { font-size: 0.8125rem; color: var(--ink-2); }
 .dashboard-recent .card { padding: 1.4rem 1.5rem 1.2rem; }
 .dashboard-recent .chart-card-title { display: block; margin-bottom: 1rem; }

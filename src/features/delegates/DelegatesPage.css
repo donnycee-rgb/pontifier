@@ -13,8 +13,13 @@
 .flash--ok { background: var(--confirmed-bg); color: #047857; }
 .flash--err { background: var(--lost-bg); color: #be123c; }
 
-.delegates-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: end; }
-@media (min-width: 720px) { .delegates-filters { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); } }
+/* One toolbar: search, filters, then grouped actions on the right */
+.delegates-filters { display: flex; flex-wrap: wrap; gap: 0.6rem 0.9rem; align-items: flex-end; padding: 0.8rem 1rem; }
+.delegates-filters .delegates-search { flex: 1 1 220px; min-width: 0; }
+.delegates-filters .delegates-filter { flex: 0 1 150px; min-width: 0; }
+.delegates-toolbar-actions { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; }
+.delegates-group { display: inline-flex; align-items: center; gap: 0.1rem; padding: 0.2rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.delegates-export { position: relative; }
 .delegates-search { min-width: 0; }
 .delegates-filter { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; color: var(--ink-2); font-weight: 550; }
 .delegates-select {

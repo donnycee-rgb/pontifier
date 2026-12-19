@@ -16,6 +16,7 @@ export function RegisterPage() {
   const [dates, setDates] = useState([]);
   const [colleges, setColleges] = useState([]);
   const [collegeFilter, setCollegeFilter] = useState("all");
+  const [search, setSearch] = useState("");
   const [pendingByDelegate, setPendingByDelegate] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -110,9 +111,15 @@ export function RegisterPage() {
 
   const showCollegeFilter = user?.role === "admin";
 
+  // Name search runs on the loaded rows, so it responds instantly without another request
+  const q = search.trim().toLowerCase();
+  const visibleDelegates = q
+    ? delegates.filter((d) => `${d.name} ${d.reg_number || ""} ${d.college || ""}`.toLowerCase().includes(q))
+    : delegates;
+
   return (
     <div className="register-page">
-      <h1 className="page-title">Delegate register</h1>
+      <h1 className="page-title">Register</h1>
       <p className="page-sub">
         Daily contact sheet · Today is the rightmost column · Tick and record outcome for each delegate you reach.
       </p>
@@ -144,16 +151,26 @@ export function RegisterPage() {
               : "Scope: your assigned delegates"}
           </p>
         )}
-        <p className="register-hint mono">{delegates.length} delegates in view</p>
+        <input
+          type="search"
+          className="register-search"
+          placeholder="Search name or reg number"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search delegates in the register"
+        />
+        <p className="register-hint mono register-toolbar-end">
+          {visibleDelegates.length}{q ? ` of ${delegates.length}` : ""} in view
+        </p>
       </div>
 
-      {loading ? <p>Loading</p> : null}
+      {loading ? <p className="register-loading">Loading…</p> : null}
 
       {!loading ? (
         <RegisterTable
           dates={dates}
           todayStr={todayYmd()}
-          delegates={delegates}
+          delegates={visibleDelegates}
           pendingByDelegate={pendingByDelegate}
           onRequestTick={onRequestTick}
           onSelectOutcome={onSelectOutcome}

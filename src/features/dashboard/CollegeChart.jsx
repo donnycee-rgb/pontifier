@@ -46,6 +46,8 @@ export function CollegeChart({ colleges }) {
   }
 
   const height = Math.max(240, data.length * 46 + 40);
+  // Wide enough for the longest college code (e.g. COANRE) so no label is cut off
+  const axisWidth = Math.max(72, Math.max(...data.map((d) => d.college.length)) * 9 + 14);
 
   return (
     <div className="chart-card card">
@@ -60,7 +62,7 @@ export function CollegeChart({ colleges }) {
           <BarChart data={data} layout="vertical" barSize={18} margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 4" stroke="#eceef2" horizontal={false} />
             <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "#8a919e", fontSize: 12 }} />
-            <YAxis type="category" dataKey="college" width={48} tickLine={false} axisLine={false} tick={{ fill: "#4a505c", fontSize: 12, fontWeight: 600 }} />
+            <YAxis type="category" dataKey="college" width={axisWidth} interval={0} tickLine={false} axisLine={false} tick={{ fill: "#374151", fontSize: 12, fontWeight: 600 }} />
             <Tooltip content={<BreakdownTooltip />} cursor={{ fill: "rgba(17,19,24,0.035)" }} />
             {SERIES.map((s, i) => (
               <Bar

@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -25,44 +26,78 @@ async function fetchTeamPerformance() {
 }
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const pct = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
-function StatCard({ label, value, sub, color }) {
+// Sorting for the analytics tables. Clicking a header sorts by it; clicking again flips the direction.
+function useSort(rows, defaultKey, defaultDir = "desc") {
+  const [sortKey, setSortKey] = useState(defaultKey);
+  const [sortDir, setSortDir] = useState(defaultDir);
+  const sorted = useMemo(() => {
+    const list = [...rows];
+    list.sort((a, b) => {
+      const av = a.sort?.[sortKey] ?? 0;
+      const bv = b.sort?.[sortKey] ?? 0;
+      if (av === bv) return a.label.localeCompare(b.label);
+      return sortDir === "asc" ? av - bv : bv - av;
+    });
+    return list;
+  }, [rows, sortKey, sortDir]);
+
+  function toggle(key) {
+    if (key === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  }
+  return { sorted, sortKey, sortDir, toggle };
+}
+
+function SortHeader({ label, k, sort, align = "right" }) {
+  const active = sort.sortKey === k;
+  return (
+    <th className={`analytics-th analytics-th--${align}`} aria-sort={active ? (sort.sortDir === "asc" ? "ascending" : "descending") : "none"}>
+      <button type="button" className="analytics-th-btn" onClick={() => sort.toggle(k)}>
+        {label}
+        <span className="analytics-th-arrow" aria-hidden="true">{active ? (sort.sortDir === "asc" ? "▲" : "▼") : ""}</span>
+      </button>
+    </th>
+  );
+}
+
+function StatCard({ label, value, sub, accent }) {
   return (
     <div className="analytics-stat-card card">
-      <div className="analytics-stat-value" style={{ color: color || "var(--ink)" }}>
-        {value}
-      </div>
       <div className="analytics-stat-label">{label}</div>
-      {sub && <div className="analytics-stat-sub">{sub}</div>}
+      <div className="analytics-stat-value">{value}</div>
+      {sub ? <div className="analytics-stat-sub" style={accent ? { color: accent } : undefined}>{sub}</div> : null}
     </div>
   );
 }
 
 function BestDaysSection({ days }) {
   if (!days?.length) return null;
-  const max = Math.max(...days.map((d) => Number(d.total_contacts)));
+  const max = Math.max(...days.map((d) => Number(d.total_contacts)), 1);
 
   return (
     <div className="analytics-section card">
-      <h3 className="analytics-section-title">Best contact days</h3>
-      <p className="analytics-section-sub">Which days of the week get the most contacts</p>
-      <div className="analytics-days-bars">
+      <div>
+        <h3 className="analytics-section-title">Best contact days</h3>
+        <p className="analytics-section-sub">Contacts logged per day of the week, all time</p>
+      </div>
+      <div className="analytics-days">
         {DAY_NAMES.map((name, i) => {
           const d = days.find((x) => Number(x.day_num) === i);
           const total = d ? Number(d.total_contacts) : 0;
           const confirmed = d ? Number(d.confirmed_count) : 0;
-          const pct = max > 0 ? (total / max) * 100 : 0;
+          const height = total > 0 ? Math.max((total / max) * 100, 4) : 0;
           return (
-            <div key={name} className="analytics-day-col">
-              <div className="analytics-day-bar-wrap">
-                <div
-                  className="analytics-day-bar"
-                  style={{ height: `${Math.max(pct, 2)}%` }}
-                  title={`${total} contacts, ${confirmed} confirmed`}
-                />
-              </div>
-              <div className="analytics-day-label mono">{name}</div>
+            <div key={name} className="analytics-day-col" title={`${total} contacts, ${confirmed} confirmed`}>
               <div className="analytics-day-count">{total}</div>
+              <div className="analytics-day-track">
+                <div className="analytics-day-bar" style={{ height: `${height}%` }} />
+              </div>
+              <div className="analytics-day-label">{name}</div>
             </div>
           );
         })}
@@ -72,100 +107,144 @@ function BestDaysSection({ days }) {
 }
 
 function CollegeResponsivenessSection({ colleges }) {
+  const rows = useMemo(
+    () =>
+      (colleges || []).map((c) => {
+        const total = Number(c.total_delegates);
+        const ever = Number(c.ever_contacted);
+        const week = Number(c.contacted_this_week);
+        const confirmed = Number(c.confirmed);
+        return {
+          label: c.code,
+          name: c.name,
+          total,
+          ever,
+          reached: pct(ever, total),
+          week,
+          confirmed,
+          sort: { total, ever, reached: pct(ever, total), week, confirmed },
+        };
+      }),
+    [colleges]
+  );
+  const sort = useSort(rows, "reached");
+
   if (!colleges?.length) return null;
   return (
     <div className="analytics-section card">
-      <h3 className="analytics-section-title">College responsiveness</h3>
-      <p className="analytics-section-sub">How many delegates have been contacted per college</p>
-      <div className="analytics-resp-list">
-        {colleges.map((c) => {
-          const total = Number(c.total_delegates);
-          const ever = Number(c.ever_contacted);
-          const week = Number(c.contacted_this_week);
-          const confirmed = Number(c.confirmed);
-          const pct = total > 0 ? Math.round((ever / total) * 100) : 0;
-          return (
-            <div key={c.code} className="analytics-resp-row">
-              <div className="analytics-resp-top">
-                <div>
-                  <span className="analytics-resp-code mono">{c.code}</span>
-                  <span className="analytics-resp-name">{c.name}</span>
-                </div>
-                <span className="analytics-resp-pct">{pct}% reached</span>
-              </div>
-              <div className="analytics-resp-bar-wrap">
-                <div
-                  className="analytics-resp-bar"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-              <div className="analytics-resp-meta">
-                <span>{ever} / {total} ever contacted</span>
-                <span>{week} this week</span>
-                <span style={{ color: "var(--confirmed)" }}>{confirmed} confirmed</span>
-              </div>
-            </div>
-          );
-        })}
+      <div>
+        <h3 className="analytics-section-title">College responsiveness</h3>
+        <p className="analytics-section-sub">Share of each college&apos;s delegates reached at least once. Click a heading to sort.</p>
+      </div>
+      <div className="analytics-table-wrap">
+        <table className="analytics-table">
+          <thead>
+            <tr>
+              <th className="analytics-th analytics-th--left">College</th>
+              <SortHeader label="Delegates" k="total" sort={sort} />
+              <SortHeader label="Ever reached" k="ever" sort={sort} />
+              <SortHeader label="Reached %" k="reached" sort={sort} />
+              <SortHeader label="This week" k="week" sort={sort} />
+              <SortHeader label="Confirmed" k="confirmed" sort={sort} />
+            </tr>
+          </thead>
+          <tbody>
+            {sort.sorted.map((r) => (
+              <tr key={r.label}>
+                <td>
+                  <span className="analytics-code">{r.label}</span>
+                  <span className="analytics-name">{r.name}</span>
+                </td>
+                <td className="num">{r.total}</td>
+                <td className="num">{r.ever}</td>
+                <td className="num">
+                  <div className="analytics-meter">
+                    <span className="analytics-meter-track"><span className="analytics-meter-fill" style={{ width: `${r.reached}%` }} /></span>
+                    <span>{r.reached}%</span>
+                  </div>
+                </td>
+                <td className="num">{r.week}</td>
+                <td className="num">{r.confirmed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
 }
 
 function TeamPerformanceSection({ members }) {
-  if (!members?.length) return null;
-  const maxContacts = Math.max(...members.map((m) => Number(m.total_contacts)), 1);
+  const rows = useMemo(
+    () =>
+      (members || []).map((m) => {
+        const total = Number(m.total_contacts);
+        const confirmed = Number(m.confirmed_count);
+        return {
+          label: m.name,
+          id: m.id,
+          role: String(m.role).replace("_", " "),
+          assigned: Number(m.assigned_delegates),
+          today: Number(m.contacts_today),
+          week: Number(m.contacts_this_week),
+          total,
+          confirmed,
+          conversion: pct(confirmed, total),
+          sort: {
+            assigned: Number(m.assigned_delegates),
+            today: Number(m.contacts_today),
+            week: Number(m.contacts_this_week),
+            total,
+            confirmed,
+            conversion: pct(confirmed, total),
+          },
+        };
+      }),
+    [members]
+  );
+  const sort = useSort(rows, "total");
 
+  if (!members?.length) return null;
   return (
     <div className="analytics-section card">
-      <h3 className="analytics-section-title">Team performance</h3>
-      <p className="analytics-section-sub">All active users ranked by total contacts</p>
-      <div className="analytics-team-table">
-        <div className="analytics-team-header">
-          <span>Name</span>
-          <span>Role</span>
-          <span>Assigned</span>
-          <span>Today</span>
-          <span>This week</span>
-          <span>Total</span>
-          <span>Confirmed</span>
-        </div>
-        {members.map((m, i) => {
-          const total = Number(m.total_contacts);
-          const pct = (total / maxContacts) * 100;
-          const conversion = total > 0
-            ? Math.round((Number(m.confirmed_count) / total) * 100)
-            : 0;
-          return (
-            <div key={m.id} className="analytics-team-row">
-              <div className="analytics-team-name-col">
-                <span className="analytics-team-rank">#{i + 1}</span>
-                <div>
-                  <div className="analytics-team-name">{m.name}</div>
-                  <div
-                    className="analytics-team-bar"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              </div>
-              <span className="analytics-team-role mono">
-                {String(m.role).replace("_", " ")}
-              </span>
-              <span className="analytics-team-cell">{Number(m.assigned_delegates)}</span>
-              <span className="analytics-team-cell">{Number(m.contacts_today)}</span>
-              <span className="analytics-team-cell">{Number(m.contacts_this_week)}</span>
-              <span className="analytics-team-cell" style={{ fontWeight: 700 }}>{total}</span>
-              <span className="analytics-team-cell" style={{ color: "var(--confirmed)" }}>
-                {Number(m.confirmed_count)}
-                {total > 0 && (
-                  <span style={{ color: "var(--text3)", fontSize: "0.7rem" }}>
-                    {" "}({conversion}%)
-                  </span>
-                )}
-              </span>
-            </div>
-          );
-        })}
+      <div>
+        <h3 className="analytics-section-title">Team performance</h3>
+        <p className="analytics-section-sub">
+          All active users. Conversion is confirmed ÷ total contacts logged by that person.
+        </p>
+      </div>
+      <div className="analytics-table-wrap analytics-table-wrap--tall">
+        <table className="analytics-table">
+          <thead>
+            <tr>
+              <th className="analytics-th analytics-th--left">Name</th>
+              <th className="analytics-th analytics-th--left">Role</th>
+              <SortHeader label="Assigned" k="assigned" sort={sort} />
+              <SortHeader label="Today" k="today" sort={sort} />
+              <SortHeader label="This week" k="week" sort={sort} />
+              <SortHeader label="Contacts" k="total" sort={sort} />
+              <SortHeader label="Confirmed" k="confirmed" sort={sort} />
+              <SortHeader label="Conversion" k="conversion" sort={sort} />
+            </tr>
+          </thead>
+          <tbody>
+            {sort.sorted.map((r, i) => (
+              <tr key={r.id}>
+                <td>
+                  <span className="analytics-rank">{i + 1}</span>
+                  <span className="analytics-name analytics-name--strong">{r.label}</span>
+                </td>
+                <td className="analytics-role">{r.role}</td>
+                <td className="num">{r.assigned}</td>
+                <td className="num">{r.today}</td>
+                <td className="num">{r.week}</td>
+                <td className="num analytics-strong">{r.total}</td>
+                <td className="num">{r.confirmed}</td>
+                <td className="num">{r.total > 0 ? `${r.conversion}%` : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -204,49 +283,50 @@ export function AnalyticsPage() {
 
   if (user?.role !== "admin") return <Navigate to="/register" replace />;
 
-  // Summary stats
+  // Summary figures, each with its denominator stated
   const totalContacts = members.reduce((s, m) => s + Number(m.total_contacts), 0);
   const totalConfirmed = members.reduce((s, m) => s + Number(m.confirmed_count), 0);
-  const topPerformer = members[0];
-  const mostActive = [...members].sort(
-    (a, b) => Number(b.contacts_today) - Number(a.contacts_today)
-  )[0];
+  const topPerformer = [...members].sort((a, b) => Number(b.total_contacts) - Number(a.total_contacts))[0];
+  const mostActive = [...members].sort((a, b) => Number(b.contacts_today) - Number(a.contacts_today))[0];
+  const activeToday = members.filter((m) => Number(m.contacts_today) > 0).length;
 
   return (
     <div className="analytics-page">
-      <h1 className="page-title">Analytics</h1>
-      <p className="page-sub">Campaign performance insights · Pontifex 2026</p>
+      <p className="page-sub">Campaign performance · Pontifex 2026 · Figures cover all logged contacts unless stated</p>
 
       {error ? <p className="login-error">{error}</p> : null}
-      {loading ? (
-        <p style={{ color: "var(--text3)", fontSize: "0.875rem" }}>Loading…</p>
-      ) : null}
+      {loading ? <p className="analytics-loading">Loading…</p> : null}
 
       {!loading && (
         <>
-          {/* Summary stats */}
           <div className="analytics-stats-row">
             <StatCard
-              label="Total contacts logged"
+              label="Contacts logged"
               value={totalContacts}
-              color="var(--accent)"
+              sub={`Across ${members.length} team member${members.length === 1 ? "" : "s"}`}
             />
             <StatCard
-              label="Total confirmed"
+              label="Confirmed"
               value={totalConfirmed}
-              color="var(--confirmed)"
-              sub={totalContacts > 0 ? `${Math.round((totalConfirmed / totalContacts) * 100)}% conversion` : null}
+              sub={totalContacts > 0 ? `${pct(totalConfirmed, totalContacts)}% of ${totalContacts} contacts` : "No contacts yet"}
             />
             <StatCard
-              label="Top performer"
-              value={topPerformer?.name || "—"}
-              sub={topPerformer ? `${Number(topPerformer.total_contacts)} contacts` : null}
-              color="var(--accent2)"
+              label="Top contributor"
+              value={topPerformer && Number(topPerformer.total_contacts) > 0 ? topPerformer.name : "—"}
+              sub={
+                topPerformer && Number(topPerformer.total_contacts) > 0
+                  ? `${Number(topPerformer.total_contacts)} of ${totalContacts} contacts`
+                  : null
+              }
             />
             <StatCard
-              label="Most active today"
-              value={mostActive?.contacts_today > 0 ? mostActive.name : "—"}
-              sub={mostActive?.contacts_today > 0 ? `${Number(mostActive.contacts_today)} contacts today` : null}
+              label="Active today"
+              value={activeToday}
+              sub={
+                mostActive && Number(mostActive.contacts_today) > 0
+                  ? `Most: ${mostActive.name}, ${Number(mostActive.contacts_today)} today`
+                  : "No contacts today yet"
+              }
             />
           </div>
 

@@ -8,7 +8,14 @@
 }
 .register-scope { margin: 0; font-size: 0.8rem; color: var(--ink-2); }
 .register-hint { margin: 0; font-size: 0.8rem; color: var(--ink-3); }
+/* Sits on its own line above the date so it never overlaps the column label */
 .register-today-pill {
-  display: inline-block; margin-left: 0.4rem; padding: 0.08rem 0.45rem; border-radius: 999px;
-  background: var(--ink); color: #fff; font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: middle;
+  display: block; width: max-content; margin: 0 auto 0.3rem; padding: 0.05rem 0.45rem; border-radius: var(--radius-xs);
+  background: var(--ink); color: #fff; font-size: 0.6rem; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.5;
 }
+.register-search {
+  min-width: 200px; flex: 1 1 220px; max-width: 320px; padding: 0.45rem 0.7rem; font: inherit; font-size: 0.875rem;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+}
+.register-search:focus { outline: none; border-color: var(--ink-2); box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06); }
+.register-toolbar-end { margin-left: auto; }

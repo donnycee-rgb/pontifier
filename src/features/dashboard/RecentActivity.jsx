@@ -1,6 +1,15 @@
 import { Table } from "../../components/ui/Table";
+import { Badge } from "../../components/ui/Badge";
 import { formatDateTime } from "../../utils/helpers";
 import { outcomeLabel } from "../../utils/statusFormat";
+
+// Outcome chips: colour only for the outcome itself, everything else stays neutral
+function outcomeVariant(outcome) {
+  if (outcome === "confirmed") return "success";
+  if (outcome === "soft_yes") return "warning";
+  if (outcome === "rejected") return "danger";
+  return "muted";
+}
 
 export function RecentActivity({ rows }) {
   const list = rows || [];
@@ -28,18 +37,20 @@ export function RecentActivity({ rows }) {
           ) : null}
           {list.map((r) => (
             <tr key={r.id}>
-              <td className="mono" style={{ fontSize: "0.75rem", color: "var(--text2)" }}>
-                {formatDateTime(r.created_at)}
-              </td>
+              <td className="mono recent-time">{formatDateTime(r.created_at)}</td>
               <td>{r.contacted_by_name || "—"}</td>
               <td>
-                {r.delegate_name}
-                {r.college_name ? <span className="mono" style={{ color: "var(--text3)", marginLeft: 6 }}>{r.college_name}</span> : null}
+                <span className="recent-delegate">{r.delegate_name}</span>
+                {r.college_name ? <span className="mono recent-college">{r.college_name}</span> : null}
               </td>
-              <td className="mono" style={{ fontSize: "0.75rem" }}>
-                {r.was_contacted ? "Contact" : "Logged"}
+              <td className="recent-action">{r.was_contacted ? "Contact" : "Logged"}</td>
+              <td>
+                {r.outcome ? (
+                  <Badge variant={outcomeVariant(r.outcome)}>{outcomeLabel(r.outcome)}</Badge>
+                ) : (
+                  "—"
+                )}
               </td>
-              <td>{r.outcome ? outcomeLabel(r.outcome) : "—"}</td>
             </tr>
           ))}
         </tbody>

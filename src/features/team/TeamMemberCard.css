@@ -1,13 +1,38 @@
-.team-card { display: flex; flex-direction: column; gap: 0.9rem; padding: 1.25rem; transition: box-shadow 0.2s ease, transform 0.2s ease; }
-.team-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
-.team-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-.team-card-name { margin: 0; font-family: var(--display); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
-.team-card-email { margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--ink-3); word-break: break-all; }
-.team-card-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-.team-card-college { font-size: 0.74rem; color: var(--ink-2); padding: 0.15rem 0.5rem; background: var(--accent-soft); border-radius: 6px; }
-.team-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
-.team-card-stats > div { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.6rem 0.55rem; text-align: center; }
-.team-card-stats dt { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
-.team-card-stats dd { margin: 0.2rem 0 0; font-family: var(--display); font-size: 1.15rem; font-weight: 650; color: var(--ink); }
-.team-card-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 0.8rem; }
-.team-card-deactivate { flex: 1; }
+.team-card { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem 1.1rem; }
+.team-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.team-card-id { min-width: 0; }
+.team-card-name { margin: 0; font-family: var(--display); font-size: 0.975rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.team-card-email { margin: 0.1rem 0 0; font-size: 0.76rem; color: var(--ink-3); word-break: break-all; }
+
+/* Overflow menu replaces the stacked destructive buttons */
+.team-card-menu { position: relative; flex: none; }
+.team-card-menu-btn {
+  width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--radius-sm);
+  background: transparent; border: 1px solid transparent; color: var(--ink-3);
+}
+.team-card-menu-btn:hover, .team-card-menu-btn[aria-expanded="true"] { background: var(--accent-soft); color: var(--ink); }
+.team-card-menu-list {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 160px; padding: 0.3rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 10px 28px rgba(17, 24, 39, 0.12);
+  display: flex; flex-direction: column;
+}
+.team-card-menu-list button { text-align: left; padding: 0.45rem 0.6rem; border: none; background: none; border-radius: var(--radius-xs); color: var(--ink-2); font-size: 0.85rem; }
+.team-card-menu-list button:hover { background: var(--surface-2); color: var(--ink); }
+.team-card-menu-list .team-card-menu-danger { color: #be123c; }
+
+.team-card-meta { display: flex; align-items: center; gap: 0.5rem 0.75rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--ink-2); }
+.team-card-status { display: inline-flex; align-items: center; gap: 0.35rem; }
+.team-card-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+.team-card-status--on .team-card-dot { background: var(--confirmed); }
+.team-card-status--off .team-card-dot { background: var(--lost); }
+.team-card-role { text-transform: capitalize; color: var(--ink-2); font-weight: 550; }
+.team-card-college { color: var(--ink-3); }
+
+/* Metrics sit in one row separated by hairlines, not in nested grey boxes */
+.team-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.team-card-stats > div { padding: 0.55rem 0.5rem 0.5rem; text-align: left; }
+.team-card-stats > div + div { border-left: 1px solid var(--line); padding-left: 0.75rem; }
+.team-card-stats dt { font-size: 0.7rem; color: var(--ink-3); }
+.team-card-stats dd { margin: 0.1rem 0 0; font-family: var(--display); font-size: 1.1rem; font-weight: 650; color: var(--ink); }
+
+.team-card-footer { display: flex; justify-content: flex-end; }

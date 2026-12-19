@@ -10,6 +10,7 @@ export function TopBar({ onMenuClick, title }) {
         <Menu size={22} />
       </button>
       {title ? <h1 className="topbar-title">{title}</h1> : null}
+      <span className="topbar-context">Javas Abich · Campaign Lead</span>
       <div className="topbar-tools">
         <SyncStatus />
         <InstallButton />

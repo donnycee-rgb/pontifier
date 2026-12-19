@@ -8,7 +8,6 @@ import { ActivityChart } from "./ActivityChart";
 import { StatusDonut } from "./StatusDonut";
 import { TopCanvassers } from "./TopCanvassers";
 import { RecentActivity } from "./RecentActivity";
-import { CollegeTracker } from "./CollegeTracker";
 import { useRealtime } from "../../hooks/useRealtime";
 import { useDashboardQuery, DASHBOARD_KEY } from "../../hooks/useDashboardQuery";
 import { Button } from "../../components/ui/Button";
@@ -46,24 +45,17 @@ export function DashboardPage() {
         <span className="mono">
           {updated ? `Updated ${updated.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}` : ""}
         </span>
-        <Button variant="secondary" type="button" onClick={refresh} disabled={isFetching}>
+        <Button variant="ghost" type="button" onClick={refresh} disabled={isFetching}>
           {isFetching ? "Updating…" : "Refresh"}
         </Button>
       </div>
 
       {error ? <p className="login-error">{error.message || "Failed to load dashboard"}</p> : null}
-      {isPending ? (
-        <p style={{ color: "var(--text3)", fontSize: "0.875rem" }}>Loading…</p>
-      ) : null}
+      {isPending ? <p className="dashboard-loading">Loading…</p> : null}
 
       {data ? (
         <>
           <StatsRow stats={data.stats} />
-
-          {/* Target tracker — full width */}
-          <div style={{ marginTop: "1.25rem" }}>
-            <CollegeTracker colleges={data.colleges} />
-          </div>
 
           <div className="dashboard-grid">
             <CollegeChart colleges={data.colleges} />

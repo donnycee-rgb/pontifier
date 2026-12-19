@@ -4,12 +4,15 @@ import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import "./AppLayout.css";
 
+// One title per route, matching the sidebar label so the header and navigation always agree
 const titles = {
   "/dashboard": "Dashboard",
-  "/register": "Delegate Register",
+  "/analytics": "Analytics",
+  "/call-list": "Call list",
+  "/register": "Register",
   "/delegates": "Delegates",
   "/team": "Team",
-  "/account": "My Account",
+  "/account": "My account",
 };
 
 export function AppLayout() {
@@ -25,7 +28,7 @@ export function AppLayout() {
     );
   }
 
-  const title = titles[location.pathname] || "Campaign HQ";
+  const title = titles[location.pathname] || "Pontifex";
 
   return (
     <div className="app-shell">

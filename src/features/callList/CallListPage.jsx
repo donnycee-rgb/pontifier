@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Copy, Check } from "lucide-react";
 import { setFollowUpDate } from "../../services/delegates.service.js";
 import { useDelegatesQuery, DELEGATES_KEY, patchDelegateRow } from "../../hooks/useDelegatesQuery";
 import { submitContact, sendOrQueue, flushOutbox, getPendingCount, subscribeOutbox } from "../../services/outbox.js";
@@ -15,11 +16,26 @@ import "./CallList.css";
 const SHOW_LIMIT = 50;
 const NO_DELEGATES = [];
 
+const REACHED_WINDOWS = [
+  { value: "any", label: "Any time" },
+  { value: "never", label: "Never reached" },
+  { value: "3", label: "Not reached in 3+ days" },
+  { value: "7", label: "Not reached in 7+ days" },
+];
+
 function statusVariant(s) {
   if (s === "confirmed") return "success";
   if (s === "soft_yes") return "warning";
   if (s === "lost" || s === "cold") return "danger";
   return "muted";
+}
+
+// Whole days between a YYYY-MM-DD date and today; Infinity when the date is missing
+function daysSince(ymd, today) {
+  if (!ymd) return Infinity;
+  return Math.round(
+    (new Date(`${today}T12:00:00`) - new Date(`${ymd}T12:00:00`)) / 86400000
+  );
 }
 
 export function CallListPage() {
@@ -33,6 +49,11 @@ export function CallListPage() {
   const [doneIds, setDoneIds] = useState(() => new Set()); // logged offline, hidden until synced
   const [followUps, setFollowUps] = useState({}); // draft dates per delegate
   const [logging, setLogging] = useState(null); // delegate whose call dialog is open
+  const [search, setSearch] = useState("");
+  const [collegeFilter, setCollegeFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [reachedFilter, setReachedFilter] = useState("any");
+  const [copiedId, setCopiedId] = useState(null);
   const today = todayYmd();
 
   // Refreshes in the background: the current list stays on screen until the new data arrives.
@@ -49,7 +70,41 @@ export function CallListPage() {
     () => buildCallList(delegates.filter((d) => !doneIds.has(d.id)), today, Infinity),
     [delegates, doneIds, today]
   );
-  const items = ranked.slice(0, SHOW_LIMIT);
+  // Options for the college filter come from the delegates actually on the list
+  const collegeOptions = useMemo(() => {
+    const codes = new Set();
+    for (const { delegate } of ranked) if (delegate.college_code) codes.add(delegate.college_code);
+    return [...codes].sort();
+  }, [ranked]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return ranked.filter(({ delegate: d }) => {
+      if (q && !`${d.name} ${d.reg_number || ""} ${d.contact || ""}`.toLowerCase().includes(q)) return false;
+      if (collegeFilter !== "all" && d.college_code !== collegeFilter) return false;
+      if (statusFilter !== "all" && d.status !== statusFilter) return false;
+      if (reachedFilter !== "any") {
+        const gap = daysSince(d.last_contact_date, today);
+        if (reachedFilter === "never" && d.last_contact_date) return false;
+        if (reachedFilter === "3" && !(gap >= 3)) return false;
+        if (reachedFilter === "7" && !(gap >= 7)) return false;
+      }
+      return true;
+    });
+  }, [ranked, search, collegeFilter, statusFilter, reachedFilter, today]);
+
+  const items = filtered.slice(0, SHOW_LIMIT);
+  const filtersOn = search || collegeFilter !== "all" || statusFilter !== "all" || reachedFilter !== "any";
+
+  async function handleCopy(delegate) {
+    try {
+      await navigator.clipboard.writeText(delegate.contact);
+      setCopiedId(delegate.id);
+      setTimeout(() => setCopiedId((id) => (id === delegate.id ? null : id)), 1500);
+    } catch {
+      setError("Could not copy the number. Select it and copy manually.");
+    }
+  }
 
   async function handleLogCall(delegate, { outcome, notes, followUp }) {
     setBusyId(delegate.id);
@@ -132,12 +187,52 @@ export function CallListPage() {
         <div>
           <h1 className="page-title">Call list</h1>
           <p className="page-sub mono">
-            Who to call next · {formatDateOnly(today)} · {ranked.length} to call{ranked.length > SHOW_LIMIT ? ` (showing the top ${SHOW_LIMIT})` : ""}
+            {formatDateOnly(today)} · {filtered.length} to call
+            {filtered.length > SHOW_LIMIT ? ` · showing the top ${SHOW_LIMIT}` : ""}
+            {filtersOn && filtered.length !== ranked.length ? ` · of ${ranked.length}` : ""}
           </p>
         </div>
         <div className="call-list-header-actions">
-          <Button variant="secondary" type="button" onClick={refresh}>Refresh</Button>
+          <Button variant="ghost" type="button" onClick={refresh}>Refresh</Button>
         </div>
+      </div>
+
+      <div className="call-list-toolbar panel">
+        <input
+          type="search"
+          className="call-list-search"
+          placeholder="Search name, reg number or phone"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search delegates"
+        />
+        <label className="call-list-filter">
+          <span className="mono">College</span>
+          <select value={collegeFilter} onChange={(e) => setCollegeFilter(e.target.value)}>
+            <option value="all">All</option>
+            {collegeOptions.map((code) => (
+              <option key={code} value={code}>{code}</option>
+            ))}
+          </select>
+        </label>
+        <label className="call-list-filter">
+          <span className="mono">Status</span>
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="all">All</option>
+            <option value="soft_yes">Soft Yes</option>
+            <option value="cold">Cold</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="lost">Lost</option>
+          </select>
+        </label>
+        <label className="call-list-filter">
+          <span className="mono">Last reached</span>
+          <select value={reachedFilter} onChange={(e) => setReachedFilter(e.target.value)}>
+            {REACHED_WINDOWS.map((w) => (
+              <option key={w.value} value={w.value}>{w.label}</option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {pending > 0 ? (
@@ -153,53 +248,64 @@ export function CallListPage() {
 
       {!isPending && items.length === 0 ? (
         <div className="call-list-empty card">
-          Nobody left to call right now. Delegates you have already reached today, confirmed and lost
-          delegates, and follow-ups scheduled for later are hidden.
+          {ranked.length === 0
+            ? "Nobody left to call right now. Delegates you have already reached today, confirmed and lost delegates, and follow-ups scheduled for later are hidden."
+            : "No delegates match these filters."}
         </div>
       ) : null}
 
       <div className="call-list">
-        {items.map(({ delegate: d, reasons }) => (
-          <article key={d.id} className="call-card card">
-            <div className="call-card-main">
-              <div className="call-card-name-row">
-                <span className="call-card-name">{d.name}</span>
-                <Badge variant="accent">{d.college_code || "—"}</Badge>
+        {items.map(({ delegate: d, reasons }) => {
+          // The recency label already says when they were last reached, so drop the duplicate reason
+          const extraReasons = reasons.filter((r) => !r.startsWith("Last reached"));
+          return (
+            <article key={d.id} className="call-card card">
+              <div className="call-card-top">
+                <div className="call-card-id">
+                  <span className="call-card-name">{d.name}</span>
+                  <span className="call-card-college mono">{d.college_code || "—"}</span>
+                </div>
                 <Badge variant={statusVariant(d.status)}>{delegateStatusLabel(d.status)}</Badge>
               </div>
+
               <div className="call-card-meta mono">
                 {d.reg_number ? <span>{d.reg_number}</span> : null}
                 {d.contact ? (
-                  <a className="call-card-phone" href={`tel:${d.contact}`}>{d.contact}</a>
+                  <button
+                    type="button"
+                    className="call-card-phone"
+                    onClick={() => handleCopy(d)}
+                    title="Copy phone number"
+                  >
+                    {copiedId === d.id ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copiedId === d.id ? "Copied" : d.contact}</span>
+                  </button>
                 ) : (
                   <span>No phone</span>
                 )}
-                <span>
-                  Last reached: {d.last_contact_date ? formatDateOnly(d.last_contact_date) : "never"}
+                <span className="call-card-recency">
+                  {d.last_contact_date ? `Last reached ${formatDateOnly(d.last_contact_date)}` : "Never reached"}
                 </span>
               </div>
-              <div className="call-card-reasons">
-                {reasons.map((r) => (
-                  <span key={r} className="call-card-reason">{r}</span>
-                ))}
-              </div>
-            </div>
 
-            <div className="call-card-actions">
-              <div className="call-card-field">
-                <span className="mono">Call</span>
+              {extraReasons.length ? (
+                <div className="call-card-reasons">
+                  {extraReasons.map((r) => (
+                    <span key={r} className="call-card-reason">{r}</span>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="call-card-actions">
                 <Button type="button" onClick={() => setLogging(d)} disabled={busyId === d.id}>
                   Log a call
                 </Button>
-              </div>
-
-              <div className="call-card-field">
-                <span className="mono">Follow up on</span>
                 <div className="call-card-followup">
                   <input
                     type="date"
                     className="call-card-date"
                     min={today}
+                    aria-label={`Follow-up date for ${d.name}`}
                     value={followUps[d.id] ?? d.next_follow_up ?? ""}
                     onChange={(e) => setFollowUps((f) => ({ ...f, [d.id]: e.target.value }))}
                   />
@@ -213,9 +319,9 @@ export function CallListPage() {
                   </Button>
                 </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
 
       {logging ? (

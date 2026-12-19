@@ -1,22 +1,22 @@
 /* Campaign HQ — light, neutral theme.
    Greys and white with one ink colour for actions. Status colours are used only for data. */
 :root {
-  --bg: #f3f4f6;
+  --bg: #f7f8f9;
   --surface: #ffffff;
-  --surface-2: #f8f9fb;
-  --line: #e6e8ec;
-  --line-strong: #d3d7de;
-  --ink: #111318;
-  --ink-2: #4a505c;
-  --ink-3: #8a919e;
+  --surface-2: #f9fafb;
+  --line: #e5e7eb;
+  --line-strong: #d1d5db;
+  --ink: #111827;
+  --ink-2: #374151;
+  --ink-3: #6b7280;
   --ink-inv: #ffffff;
-  --accent: #111318;
-  --accent-soft: #eceef2;
+  --accent: #111827;
+  --accent-soft: #f0f1f3;
 
   --confirmed: #10b981;
   --soft: #f59e0b;
   --cold: #6366f1;
-  --lost: #f43f5e;
+  --lost: #c2415a;
 
   --confirmed-bg: #e8f8f2;
   --soft-bg: #fdf3e1;
@@ -41,12 +41,15 @@
   --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono: "Cascadia Mono", ui-monospace, Consolas, monospace;
 
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.04);
-  --shadow: 0 1px 2px rgba(17, 19, 24, 0.04), 0 6px 20px rgba(17, 19, 24, 0.04);
+  /* Radii: 8px cards and inputs, 6px buttons and badges, 4px progress tracks */
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 6px 18px rgba(17, 24, 39, 0.05);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --sidebar-width: 248px;
+  --sidebar-width: 240px;
+  --topbar-height: 52px;
 }
 
 *,
@@ -72,7 +75,8 @@ a:hover { color: var(--ink-2); }
 button { font-family: inherit; cursor: pointer; transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease), box-shadow 0.15s var(--ease), transform 0.15s var(--ease); }
 input, select, textarea { font-family: inherit; }
 
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+/* Thin, quiet focus ring: visible for keyboard users without heavy outlines on nav items */
+:focus-visible { outline: 1px solid var(--ink-2); outline-offset: 2px; border-radius: 4px; }
 
 .mono { font-family: var(--mono); font-size: 0.86em; }
 
@@ -82,8 +86,8 @@ input, select, textarea { font-family: inherit; }
 .app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .app-main--with-sidebar { margin-left: 0; }
 @media (min-width: 900px) { .app-main--with-sidebar { margin-left: var(--sidebar-width); } }
-.app-content { flex: 1; padding: 1.25rem; width: 100%; max-width: 1480px; margin: 0 auto; }
-@media (min-width: 900px) { .app-content { padding: 2rem 2.25rem 3rem; } }
+.app-content { flex: 1; padding: 1.25rem 1.25rem 3rem; width: 100%; max-width: 1360px; margin: 0 auto; }
+@media (min-width: 900px) { .app-content { padding: 1.75rem 1.5rem 3rem; } }
 
 /* Typography */
 .page-title {
@@ -94,7 +98,7 @@ input, select, textarea { font-family: inherit; }
   margin: 0 0 0.3rem;
   color: var(--ink);
 }
-.page-sub { color: var(--ink-3); font-size: 0.9rem; margin: 0 0 1.75rem; }
+.page-sub { color: var(--ink-3); font-size: 0.875rem; margin: 0 0 1.25rem; }
 
 /* Surfaces */
 .card, .panel {

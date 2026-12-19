@@ -14,16 +14,17 @@
 .sidebar-brand-title { font-family: var(--display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
 .sidebar-brand-slogan { margin-top: 0.2rem; font-size: 0.68rem; color: var(--ink-3); letter-spacing: 0.12em; text-transform: uppercase; }
 
-.sidebar-nav { flex: 1; padding: 0.4rem 0.8rem; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.sidebar-nav { flex: 1; padding: 0.4rem 0.75rem; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
 .sidebar-link {
-  position: relative; display: flex; align-items: center; gap: 0.7rem;
-  padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);
-  color: var(--ink-2); font-size: 0.9rem; font-weight: 500;
+  position: relative; display: flex; align-items: center; gap: 0.65rem;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  color: var(--ink-2); font-size: 0.875rem; font-weight: 500;
 }
 .sidebar-link:hover { background: var(--surface-2); color: var(--ink); }
 .sidebar-link--active { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+/* A slim 2px accent bar on the left marks the current page */
 .sidebar-link--active::before {
-  content: ""; position: absolute; left: -0.8rem; top: 22%; bottom: 22%; width: 3px; border-radius: 0 3px 3px 0; background: var(--ink);
+  content: ""; position: absolute; left: -0.75rem; top: 25%; bottom: 25%; width: 2px; border-radius: 0 2px 2px 0; background: var(--ink);
 }
 
 .sidebar-footer { padding: 1rem 1.1rem 1.25rem; border-top: 1px solid var(--line); }
@@ -31,9 +32,10 @@
 .sidebar-user-name { font-weight: 600; font-size: 0.9rem; }
 .sidebar-role-badge { margin-top: 0.4rem; text-transform: capitalize; }
 .sidebar-user-college { margin-top: 0.35rem; font-size: 0.75rem; color: var(--ink-3); }
+/* Logout is a ghost button: text and icon only, a hairline appears on hover */
 .sidebar-logout {
-  width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-  padding: 0.55rem; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
-  background: var(--surface); color: var(--ink-2); font-size: 0.85rem; font-weight: 550;
+  width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 0.5rem;
+  padding: 0.45rem 0.6rem; border-radius: var(--radius-sm); border: 1px solid transparent;
+  background: transparent; color: var(--ink-3); font-size: 0.8125rem; font-weight: 500;
 }
-.sidebar-logout:hover { background: var(--surface-2); color: var(--ink); }
+.sidebar-logout:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line); }

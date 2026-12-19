@@ -72,7 +72,7 @@ export function TeamPage() {
       <div className="team-page-header">
         <div>
           <h1 className="page-title">Team</h1>
-          <p className="page-sub">Manage campaign accounts · Javaas Abich has full admin access</p>
+          <p className="page-sub">Manage campaign accounts · Campaign Lead: Javas Abich</p>
         </div>
         <Button type="button" onClick={() => setCreateOpen(true)}>
           New user
