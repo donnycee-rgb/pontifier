@@ -41,17 +41,50 @@
 
 /* Phones */
 @media (max-width: 720px) {
-  .delegates-filters { padding: 0.7rem; gap: 0.6rem; }
-  .delegates-filters .delegates-search { flex: 1 1 100%; }
-  .delegates-filters .delegates-filter { flex: 1 1 calc(33.333% - 0.45rem); font-size: 0.7rem; }
-  .delegates-filters .delegates-select { padding: 0.5rem 0.4rem; font-size: 0.8rem; }
-  .delegates-toolbar-actions > .ui-btn { flex: 1 1 100%; justify-content: center; }
-  .delegates-toolbar-actions { width: 100%; margin-left: 0; justify-content: space-between; gap: 0.5rem; }
-  .delegates-group { flex: 1; justify-content: space-between; }
-  /* The selection bar floats above the bottom menu so it stays in reach while scrolling the cards */
+  .delegates-page { gap: 0.6rem; }
+  /* The selection bar floats above the bottom menu so it stays in reach while scrolling the list */
   .bulk-bar {
     position: fixed; left: 0.75rem; right: 0.75rem; z-index: 65;
     bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px));
   }
   .bulk-bar .delegates-select { flex: 1 1 140px; min-width: 0; }
 }
+
+/* Phone toolbar: search, filters and actions on one line, then active filter chips.
+   Sticks under the top bar so the list can scroll beneath it. */
+.dl-toolbar { position: sticky; top: var(--topbar-height); z-index: 6; background: var(--bg); padding: 0.4rem 0 0.5rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.dl-search-row { display: flex; align-items: center; gap: 0.4rem; }
+.dl-search { flex: 1 1 auto; min-width: 0; }
+.dl-search .ui-input { height: 40px; padding-top: 0; padding-bottom: 0; font-size: 0.9rem; }
+.dl-tool-btn {
+  height: 40px; padding: 0 0.7rem; flex: none; display: inline-flex; align-items: center; gap: 0.35rem;
+  font: inherit; font-size: 0.85rem; font-weight: 550; color: var(--ink-2); white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  -webkit-tap-highlight-color: transparent;
+}
+.dl-tool-btn--icon { width: 40px; padding: 0; justify-content: center; font-size: 1.1rem; line-height: 1; }
+.dl-tool-btn.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.dl-count {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center;
+  background: var(--ink); color: #fff; font-size: 0.7rem; line-height: 1;
+}
+.dl-tool-btn.is-on .dl-count { background: #fff; color: var(--ink); }
+.dl-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.dl-chip {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.22rem 0.6rem; border-radius: 999px;
+  font: inherit; font-size: 0.75rem; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-strong);
+}
+.dl-chip-clear { padding: 0.2rem 0.4rem; background: none; border: none; font: inherit; font-size: 0.75rem; color: var(--ink-3); text-decoration: underline; }
+
+/* Filter and actions sheets */
+.dl-sheet { display: flex; flex-direction: column; gap: 0.85rem; }
+.dl-sheet .delegates-filter { flex: none; }
+.dl-sheet-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 0.5rem; margin-top: 0.25rem; }
+.dl-action {
+  width: 100%; text-align: left; padding: 0.8rem 0.9rem; font: inherit; font-size: 0.92rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.dl-action:disabled { opacity: 0.5; }
+.dl-action:active { background: var(--surface-2); }
+.dl-action--primary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.dl-action--primary:active { background: #1f232b; }

@@ -19,6 +19,8 @@ import { BulkStatusBar } from "./BulkStatusBar";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
+import { useIsNarrow } from "../../hooks/useMediaQuery";
+import { delegateStatusLabel } from "../../utils/statusFormat";
 import "./DelegatesPage.css";
 
 const NO_DELEGATES = [];
@@ -41,6 +43,10 @@ export function DelegatesPage() {
   const [bulkBusy, setBulkBusy] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const fileInputRef = useRef(null);
+  const narrow = useIsNarrow();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [selectMode, setSelectMode] = useState(false);
 
   const isAdminOrManager = user?.role === "admin" || user?.role === "college_manager";
   const canBulk = isAdminOrManager;
@@ -87,6 +93,35 @@ export function DelegatesPage() {
   function onCollege(v) { setCollege(v); resetSelection(); }
   function onStatus(v) { setStatus(v); resetSelection(); }
   function onFollowUp(v) { setFollowUp(v); resetSelection(); }
+
+  // Phones: selection is only offered while "Select" is on. Leaving it clears the selection.
+  function toggleSelectMode() {
+    setSelectMode((on) => !on);
+    resetSelection();
+  }
+
+  // College is fixed for college managers, so it never counts as a filter they set
+  const collegeLocked = user?.role === "college_manager";
+  const activeChips = [];
+  if (!collegeLocked && college !== "all") {
+    const found = colleges.find((c) => String(c.id) === college);
+    activeChips.push({ key: "college", label: found?.code || "College", clear: () => onCollege("all") });
+  }
+  if (status !== "all") {
+    activeChips.push({ key: "status", label: delegateStatusLabel(status), clear: () => onStatus("all") });
+  }
+  if (followUp !== "all") {
+    activeChips.push({
+      key: "followUp",
+      label: followUp === "due" ? "Due or overdue" : "Scheduled later",
+      clear: () => onFollowUp("all"),
+    });
+  }
+  function clearFilters() {
+    onCollege("all");
+    onStatus("all");
+    onFollowUp("all");
+  }
 
   function toggleOne(id) {
     setSelectedIds((prev) => {
@@ -167,18 +202,57 @@ export function DelegatesPage() {
     }
   }
 
+  const filterSelects = (
+    <>
+        <label className="delegates-filter">
+        <span className="mono">College</span>
+        <select
+          className="delegates-select"
+          value={college}
+          onChange={(e) => onCollege(e.target.value)}
+          disabled={user?.role === "college_manager"}
+        >
+          <option value="all">All</option>
+          {colleges.map((c) => (
+            <option key={c.id} value={String(c.id)}>{c.code}</option>
+          ))}
+        </select>
+      </label>
+      <label className="delegates-filter">
+        <span className="mono">Status</span>
+        <select className="delegates-select" value={status} onChange={(e) => onStatus(e.target.value)}>
+          <option value="all">All</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="soft_yes">Soft Yes</option>
+          <option value="cold">Cold</option>
+          <option value="lost">Lost</option>
+        </select>
+      </label>
+      <label className="delegates-filter">
+        <span className="mono">Follow-up</span>
+        <select className="delegates-select" value={followUp} onChange={(e) => onFollowUp(e.target.value)}>
+          <option value="all">Any</option>
+          <option value="due">Due or overdue</option>
+          <option value="scheduled">Scheduled later</option>
+        </select>
+      </label>
+    </>
+  );
+
   return (
     <div className="delegates-page">
-      <div className="delegates-header">
-        <div>
-          <h1 className="page-title">Delegates</h1>
-          <p className="page-sub">
-            {visible.length} shown{selectedIds.size ? ` · ${selectedIds.size} selected` : ""} · click a row to open a profile
-            {isFetching && !isPending ? " · updating…" : ""}
-          </p>
+      {/* Phones: the top bar already says "Delegates", and the count sits above the list */}
+      {narrow ? null : (
+        <div className="delegates-header">
+          <div>
+            <h1 className="page-title">Delegates</h1>
+            <p className="page-sub">
+              {visible.length} shown{selectedIds.size ? ` · ${selectedIds.size} selected` : ""} · click a row to open a profile
+              {isFetching && !isPending ? " · updating…" : ""}
+            </p>
+          </div>
         </div>
-
-      </div>
+      )}
 
       {importStatus && (
         <p className={importStatus.startsWith("✓") ? "flash flash--ok" : "flash flash--err"}>
@@ -197,6 +271,57 @@ export function DelegatesPage() {
         />
       ) : null}
 
+      {narrow ? (
+        <div className="dl-toolbar">
+          <div className="dl-search-row">
+            <Input
+              placeholder="Search by name"
+              aria-label="Search by name"
+              value={search}
+              onChange={(e) => onSearch(e.target.value)}
+              wrapperClass="dl-search"
+            />
+            <button
+              type="button"
+              className={`dl-tool-btn ${activeChips.length ? "is-on" : ""}`}
+              onClick={() => setFiltersOpen(true)}
+            >
+              Filters
+              {activeChips.length ? <span className="dl-count">{activeChips.length}</span> : null}
+            </button>
+            {canBulk ? (
+              <button
+                type="button"
+                className={`dl-tool-btn ${selectMode ? "is-on" : ""}`}
+                aria-pressed={selectMode}
+                onClick={toggleSelectMode}
+              >
+                Select
+              </button>
+            ) : null}
+            {isAdminOrManager ? (
+              <button
+                type="button"
+                className="dl-tool-btn dl-tool-btn--icon"
+                aria-label="More actions"
+                onClick={() => setActionsOpen(true)}
+              >
+                ⋯
+              </button>
+            ) : null}
+          </div>
+          {activeChips.length ? (
+            <div className="dl-chips">
+              {activeChips.map((c) => (
+                <button key={c.key} type="button" className="dl-chip" onClick={c.clear}>
+                  {c.label} <span aria-hidden="true">×</span>
+                </button>
+              ))}
+              <button type="button" className="dl-chip-clear" onClick={clearFilters}>Clear all</button>
+            </div>
+          ) : null}
+        </div>
+      ) : (
       <div className="delegates-filters panel">
         <Input
           placeholder="Search by name"
@@ -204,38 +329,7 @@ export function DelegatesPage() {
           onChange={(e) => onSearch(e.target.value)}
           wrapperClass="delegates-search"
         />
-        <label className="delegates-filter">
-          <span className="mono">College</span>
-          <select
-            className="delegates-select"
-            value={college}
-            onChange={(e) => onCollege(e.target.value)}
-            disabled={user?.role === "college_manager"}
-          >
-            <option value="all">All</option>
-            {colleges.map((c) => (
-              <option key={c.id} value={String(c.id)}>{c.code}</option>
-            ))}
-          </select>
-        </label>
-        <label className="delegates-filter">
-          <span className="mono">Status</span>
-          <select className="delegates-select" value={status} onChange={(e) => onStatus(e.target.value)}>
-            <option value="all">All</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="soft_yes">Soft Yes</option>
-            <option value="cold">Cold</option>
-            <option value="lost">Lost</option>
-          </select>
-        </label>
-        <label className="delegates-filter">
-          <span className="mono">Follow-up</span>
-          <select className="delegates-select" value={followUp} onChange={(e) => onFollowUp(e.target.value)}>
-            <option value="all">Any</option>
-            <option value="due">Due or overdue</option>
-            <option value="scheduled">Scheduled later</option>
-          </select>
-        </label>
+        {filterSelects}
 
         {/* Actions live on the same toolbar: utilities grouped together, the primary action last */}
         <div className="delegates-toolbar-actions">
@@ -245,7 +339,6 @@ export function DelegatesPage() {
               <Button type="button" variant="ghost" onClick={() => fileInputRef.current?.click()} disabled={importing}>
                 {importing ? "Importing…" : "Import"}
               </Button>
-              <input ref={fileInputRef} type="file" accept=".xlsx,.xls" style={{ display: "none" }} onChange={handleImport} />
 
               <div className="delegates-export">
                 <Button type="button" variant="ghost" onClick={() => setExportOpen((o) => !o)}>
@@ -266,6 +359,7 @@ export function DelegatesPage() {
           )}
         </div>
       </div>
+      )}
 
       {isPending ? <p className="delegates-loading">Loading…</p> : null}
 
@@ -273,7 +367,7 @@ export function DelegatesPage() {
         key={`${search}|${college}|${status}|${followUp}`}
         rows={visible}
         onRowClick={setSelected}
-        canSelect={canBulk}
+        canSelect={canBulk && (!narrow || selectMode)}
         selectedIds={selectedIds}
         onToggle={toggleOne}
         onToggleAll={toggleAll}
@@ -290,6 +384,61 @@ export function DelegatesPage() {
           refresh();
         }}
       />
+
+      <input ref={fileInputRef} type="file" accept=".xlsx,.xls" style={{ display: "none" }} onChange={handleImport} />
+
+      {narrow ? (
+        <>
+          <Modal open={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filters">
+            <div className="dl-sheet">
+              {filterSelects}
+              <div className="dl-sheet-actions">
+                <Button variant="secondary" type="button" onClick={clearFilters} disabled={!activeChips.length}>
+                  Clear
+                </Button>
+                <Button type="button" onClick={() => setFiltersOpen(false)}>
+                  Show {visible.length}
+                </Button>
+              </div>
+            </div>
+          </Modal>
+
+          <Modal open={actionsOpen} onClose={() => setActionsOpen(false)} title="Actions">
+            <div className="dl-sheet">
+              {isAdminOrManager ? (
+                <>
+                  <button type="button" className="dl-action" onClick={() => { setActionsOpen(false); handleTemplate(); }}>
+                    Download import template
+                  </button>
+                  <button
+                    type="button"
+                    className="dl-action"
+                    disabled={importing}
+                    onClick={() => { setActionsOpen(false); fileInputRef.current?.click(); }}
+                  >
+                    {importing ? "Importing…" : "Import from Excel"}
+                  </button>
+                  <button type="button" className="dl-action" onClick={() => { setActionsOpen(false); handleExport("csv"); }}>
+                    Export as CSV
+                  </button>
+                  <button type="button" className="dl-action" onClick={() => { setActionsOpen(false); handleExport("xlsx"); }}>
+                    Export as Excel
+                  </button>
+                </>
+              ) : null}
+              {user?.role === "admin" ? (
+                <button
+                  type="button"
+                  className="dl-action dl-action--primary"
+                  onClick={() => { setActionsOpen(false); setAddOpen(true); }}
+                >
+                  Add delegate
+                </button>
+              ) : null}
+            </div>
+          </Modal>
+        </>
+      ) : null}
 
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="New delegate">
         <DelegateForm
