@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
-import { Input } from "../../components/ui/Input";
+import { PasswordInput } from "../../components/ui/PasswordInput";
 import { Button } from "../../components/ui/Button";
 import { passwordStrength } from "../../utils/helpers";
 import { changePasswordRequest } from "../../services/auth.service.js";
@@ -55,8 +55,8 @@ export function ChangePasswordPage() {
         </p>
 
         <form className="change-pw-form" onSubmit={handleSubmit}>
-          <Input label="Current password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
-          <Input label="New password" type="password" value={next} onChange={(e) => setNext(e.target.value)} required />
+          <PasswordInput label="Current password" name="current" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+          <PasswordInput label="New password" name="new" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required />
           <div className="change-pw-strength">
             <div className="change-pw-strength-bar">
               <div
@@ -71,7 +71,7 @@ export function ChangePasswordPage() {
               {strength.label}
             </span>
           </div>
-          <Input label="Confirm new password" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+          <PasswordInput label="Confirm new password" name="confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
           {error ? <p className="change-pw-error">{error}</p> : null}
           <Button type="submit" className="change-pw-submit" disabled={loading}>
             {loading ? "Saving" : "Update password and continue"}
