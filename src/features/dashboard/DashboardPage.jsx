@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { Navigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext";
 import { StatsRow } from "./StatsRow";
 import { CollegeChart } from "./CollegeChart";
@@ -9,60 +10,30 @@ import { TopCanvassers } from "./TopCanvassers";
 import { RecentActivity } from "./RecentActivity";
 import { CollegeTracker } from "./CollegeTracker";
 import { useRealtime } from "../../hooks/useRealtime";
+import { useDashboardQuery, DASHBOARD_KEY } from "../../hooks/useDashboardQuery";
 import { Button } from "../../components/ui/Button";
-import {
-  fetchDashboardStats,
-  fetchCollegeBreakdown,
-  fetchDailyActivity,
-  fetchRecentActivity,
-  fetchTopCanvassers,
-} from "../../services/dashboard.service.js";
 import "./DashboardPage.css";
+
+const RECENT_LIMIT = 12;
 
 export function DashboardPage() {
   const { user } = useAuth();
-  const [stats, setStats] = useState(null);
-  const [colleges, setColleges] = useState([]);
-  const [dailyDays, setDailyDays] = useState([]);
-  const [recent, setRecent] = useState([]);
-  const [canvassers, setCanvassers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [updatedAt, setUpdatedAt] = useState(null);
+  const isAdmin = user?.role === "admin";
+  const queryClient = useQueryClient();
+  const { data, error, isPending, isFetching, dataUpdatedAt } = useDashboardQuery({ enabled: isAdmin });
 
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      const [s, cb, da, ra, tc] = await Promise.all([
-        fetchDashboardStats(),
-        fetchCollegeBreakdown(),
-        fetchDailyActivity(7),
-        fetchRecentActivity(),
-        fetchTopCanvassers(),
-      ]);
-      setStats(s);
-      setColleges(cb.colleges || []);
-      setDailyDays(da.days || []);
-      setRecent(ra.activity || []);
-      setCanvassers(tc.canvassers || []);
-      setUpdatedAt(new Date());
-    } catch (e) {
-      setError(e.message || "Failed to load dashboard");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Refreshes in the background: the panels keep their current numbers until the new ones arrive.
+  const refresh = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY }),
+    [queryClient]
+  );
+  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], refresh);
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  // Refresh as soon as anything changes on the server, not only on page load
-  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], load);
-
-  if (user?.role !== "admin") {
+  if (!isAdmin) {
     return <Navigate to="/register" replace />;
   }
+
+  const updated = dataUpdatedAt ? new Date(dataUpdatedAt) : null;
 
   return (
     <div className="dashboard-page">
@@ -73,40 +44,42 @@ export function DashboardPage() {
 
       <div className="dashboard-refresh">
         <span className="mono">
-          {updatedAt ? `Updated ${updatedAt.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}` : ""}
+          {updated ? `Updated ${updated.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}` : ""}
         </span>
-        <Button variant="secondary" type="button" onClick={load}>Refresh</Button>
+        <Button variant="secondary" type="button" onClick={refresh} disabled={isFetching}>
+          {isFetching ? "Updating…" : "Refresh"}
+        </Button>
       </div>
 
-      {error ? <p className="login-error">{error}</p> : null}
-      {loading ? (
+      {error ? <p className="login-error">{error.message || "Failed to load dashboard"}</p> : null}
+      {isPending ? (
         <p style={{ color: "var(--text3)", fontSize: "0.875rem" }}>Loading…</p>
       ) : null}
 
-      {!loading && (
+      {data ? (
         <>
-          <StatsRow stats={stats} />
+          <StatsRow stats={data.stats} />
 
           {/* Target tracker — full width */}
           <div style={{ marginTop: "1.25rem" }}>
-            <CollegeTracker colleges={colleges} />
+            <CollegeTracker colleges={data.colleges} />
           </div>
 
           <div className="dashboard-grid">
-            <CollegeChart colleges={colleges} />
-            <ActivityChart days={dailyDays} />
+            <CollegeChart colleges={data.colleges} />
+            <ActivityChart days={data.dailyDays} />
           </div>
 
           <div className="dashboard-grid-bottom">
-            <StatusDonut stats={stats} />
-            <TopCanvassers canvassers={canvassers} />
+            <StatusDonut stats={data.stats} />
+            <TopCanvassers canvassers={data.canvassers} />
           </div>
 
           <div className="dashboard-recent">
-            <RecentActivity rows={recent} />
+            <RecentActivity rows={data.recent.slice(0, RECENT_LIMIT)} />
           </div>
         </>
-      )}
+      ) : null}
     </div>
   );
 }
