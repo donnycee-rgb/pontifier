@@ -2,12 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Copy, Check } from "lucide-react";
 import { setFollowUpDate } from "../../services/delegates.service.js";
-import { useDelegatesQuery, DELEGATES_KEY, patchDelegateRow } from "../../hooks/useDelegatesQuery";
+import { useDelegatesQuery, useDelegatesLiveSync, DELEGATES_KEY, patchDelegateRow } from "../../hooks/useDelegatesQuery";
 import { submitContact, sendOrQueue, flushOutbox, getPendingCount, subscribeOutbox } from "../../services/outbox.js";
 import { buildCallList } from "../../utils/priority";
 import { todayYmd, formatDateOnly } from "../../utils/helpers";
 import { delegateStatusLabel } from "../../utils/statusFormat";
-import { useRealtime } from "../../hooks/useRealtime";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { CallLogDialog } from "./CallLogDialog";
@@ -64,7 +63,7 @@ export function CallListPage() {
 
   useEffect(() => subscribeOutbox(setPending), []);
 
-  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], refresh);
+  useDelegatesLiveSync();
 
   const ranked = useMemo(
     () => buildCallList(delegates.filter((d) => !doneIds.has(d.id)), today, Infinity),
@@ -135,7 +134,9 @@ export function CallListPage() {
       setNotice(
         `Logged: ${delegate.name}${followUp ? `. Follow up on ${formatDateOnly(followUp)}` : ""}`
       );
-      await refresh();
+      // Show the call on the list now; the server's copy follows in the background
+      patchDelegateRow(queryClient, { id: delegate.id, last_contact_date: today });
+      refresh();
     } catch (e) {
       setError(e.message || "Could not save the call");
     } finally {

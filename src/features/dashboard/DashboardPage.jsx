@@ -9,6 +9,7 @@ import { StatusDonut } from "./StatusDonut";
 import { TopCanvassers } from "./TopCanvassers";
 import { RecentActivity } from "./RecentActivity";
 import { useRealtime } from "../../hooks/useRealtime";
+import { useDebouncedCallback } from "../../hooks/useDebouncedCallback";
 import { useDashboardQuery, DASHBOARD_KEY } from "../../hooks/useDashboardQuery";
 import { Button } from "../../components/ui/Button";
 import "./DashboardPage.css";
@@ -26,7 +27,8 @@ export function DashboardPage() {
     () => queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY }),
     [queryClient]
   );
-  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], refresh);
+  const refreshSoon = useDebouncedCallback(refresh, 2000);
+  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], refreshSoon);
 
   if (!isAdmin) {
     return <Navigate to="/register" replace />;

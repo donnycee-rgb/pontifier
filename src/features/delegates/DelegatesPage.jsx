@@ -10,8 +10,7 @@ import {
 } from "../../services/delegates.service.js";
 import { fetchColleges } from "../../services/colleges.service.js";
 import { todayYmd } from "../../utils/helpers";
-import { useRealtime } from "../../hooks/useRealtime";
-import { useDelegatesQuery, DELEGATES_KEY, patchDelegateRow } from "../../hooks/useDelegatesQuery";
+import { useDelegatesQuery, useDelegatesLiveSync, DELEGATES_KEY, patchDelegateRow } from "../../hooks/useDelegatesQuery";
 import { DelegateList } from "./DelegateList";
 import { DelegatePanel } from "./DelegatePanel";
 import { DelegateForm } from "./DelegateForm";
@@ -75,7 +74,7 @@ export function DelegatesPage() {
       .catch(() => {});
   }, [user?.role]);
 
-  useRealtime(["delegate_status_updated", "delegate_status_bulk_updated", "register_updated"], refresh);
+  useDelegatesLiveSync();
 
   // Follow-up filter is applied on the client, since the list endpoint has no such parameter
   const today = todayYmd();
@@ -444,8 +443,9 @@ export function DelegatesPage() {
         <DelegateForm
           colleges={colleges}
           onSubmit={async (payload) => {
-            await createDelegate(payload);
+            const created = await createDelegate(payload);
             setAddOpen(false);
+            setNotice(`Added ${created?.delegate?.name || payload.name || "delegate"}.`);
             refresh();
           }}
           onCancel={() => setAddOpen(false)}

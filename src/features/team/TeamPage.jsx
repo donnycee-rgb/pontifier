@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Navigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext";
 import { fetchUsers, deactivateUser, activateUser, deleteUser } from "../../services/users.service.js";
 import { TeamMemberCard } from "./TeamMemberCard";
@@ -8,63 +9,86 @@ import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
 import "./TeamPage.css";
 
+const USERS_KEY = ["users"];
+const NO_MEMBERS = [];
+
 export function TeamPage() {
   const { user } = useAuth();
-  const [members, setMembers] = useState([]);
+  const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await fetchUsers();
-      setMembers(data.users || []);
-    } catch (e) {
-      setError(e.message || "Failed to load team");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Loads once. After that the cards change in place, so nothing flashes or reloads.
+  const { data, error: loadError, isPending } = useQuery({
+    queryKey: USERS_KEY,
+    enabled: user?.role === "admin",
+    queryFn: async () => (await fetchUsers()).users || [],
+  });
+  const members = data ?? NO_MEMBERS;
 
   if (user?.role !== "admin") {
     return <Navigate to="/register" replace />;
   }
 
+  // Updates the cached list straight away
+  function changeMembers(fn) {
+    queryClient.setQueryData(USERS_KEY, (old) => (old ? fn(old) : old));
+  }
+  // Gets the server's version in the background
+  function refresh() {
+    return queryClient.invalidateQueries({ queryKey: USERS_KEY });
+  }
+
   async function onDeactivate(id) {
+    setError("");
+    changeMembers((list) => list.map((m) => (m.id === id ? { ...m, is_active: false } : m)));
     try {
       await deactivateUser(id);
-      await load();
     } catch (e) {
       setError(e.message || "Deactivate failed");
+    } finally {
+      refresh();
     }
   }
 
   async function onActivate(id) {
+    setError("");
+    changeMembers((list) => list.map((m) => (m.id === id ? { ...m, is_active: true } : m)));
     try {
       await activateUser(id);
-      await load();
     } catch (e) {
       setError(e.message || "Activate failed");
+    } finally {
+      refresh();
     }
   }
 
   async function onDelete(id) {
+    setError("");
+    changeMembers((list) => list.filter((m) => m.id !== id));
     try {
       await deleteUser(id);
-      await load();
     } catch (e) {
       setError(e.message || "Delete failed");
+    } finally {
+      refresh();
     }
   }
 
-  function onCreated() {
-    load();
+  // The new member appears at once; their stats and college fill in when the background refresh lands
+  function onCreated(created) {
+    if (created?.id) {
+      changeMembers((list) => [
+        {
+          assigned_delegates_count: 0,
+          delegates_contacted_today: 0,
+          delegates_contacted_this_week: 0,
+          ...created,
+        },
+        ...list.filter((m) => m.id !== created.id),
+      ]);
+    }
+    refresh();
   }
 
   return (
@@ -79,10 +103,10 @@ export function TeamPage() {
         </Button>
       </div>
 
-      {error ? <p className="login-error">{error}</p> : null}
-      {loading ? <p>Loading</p> : null}
+      {error || loadError ? <p className="login-error">{error || loadError.message || "Failed to load team"}</p> : null}
+      {isPending ? <p>Loading</p> : null}
 
-      {!loading ? (
+      {!isPending ? (
         <div className="team-grid">
           {members.map((m) => (
             <TeamMemberCard
@@ -102,7 +126,7 @@ export function TeamPage() {
           onCreated={onCreated}
           onCancel={() => {
             setCreateOpen(false);
-            load();
+            refresh();
           }}
         />
       </Modal>

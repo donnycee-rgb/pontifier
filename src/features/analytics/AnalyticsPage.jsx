@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../../services/api.js";
 import { useRealtime } from "../../hooks/useRealtime";
+import { useDebouncedCallback } from "../../hooks/useDebouncedCallback";
 import { Modal } from "../../components/ui/Modal";
 import "./AnalyticsPage.css";
 
@@ -390,9 +391,11 @@ export function AnalyticsPage() {
   });
 
   // Background refresh when anything changes: the charts keep their current numbers until new ones arrive
-  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], () =>
-    queryClient.invalidateQueries({ queryKey: ANALYTICS_KEY })
+  const refreshSoon = useDebouncedCallback(
+    () => queryClient.invalidateQueries({ queryKey: ANALYTICS_KEY }),
+    2000
   );
+  useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], refreshSoon);
 
   const bestDays = data?.bestDays ?? [];
   const colleges = data?.colleges ?? [];

@@ -43,8 +43,7 @@ export function CreateUserForm({ onCreated, onCancel }) {
         url: data.invite_url,
         expires: data.invite_expires_at,
         user: data.user,
-        emailed: Boolean(data.email_sent),
-        emailError: data.email_error || "",
+        emailed: Boolean(data.email_queued),
       });
     } catch (err) {
       setError(err.message || "Failed to create user");
@@ -74,10 +73,10 @@ export function CreateUserForm({ onCreated, onCancel }) {
         <div className="create-user-done">
           {invite.emailed ? (
             <>
-              <p className="create-user-done-title">Invite emailed to {invite.user?.email}</p>
+              <p className="create-user-done-title">Invite is on its way to {invite.user?.email}</p>
               <p className="create-user-done-text">
-                {invite.user?.name || "The new member"} will get a branded email with a link to set their password. The link
-                works once and expires
+                The branded email usually arrives within a minute. If it doesn't, use "Copy link instead" and send the link
+                yourself. The link works once and expires
                 {invite.expires ? ` on ${new Date(invite.expires).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}` : " in 7 days"}.
               </p>
               <div className="create-user-actions">
@@ -93,8 +92,7 @@ export function CreateUserForm({ onCreated, onCancel }) {
             <>
               <p className="create-user-done-title">Account created for {invite.user?.name || "the new member"}</p>
               <p className="create-user-done-text">
-                The invite email could not be sent{invite.emailError ? ` (${invite.emailError})` : ""}. Send this link to the
-                new member by hand. They set their own password through it. The link works once and expires
+                Email is not set up on the server, so send this link to the new member by hand. They set their own password through it. The link works once and expires
                 {invite.expires ? ` on ${new Date(invite.expires).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}` : " in 7 days"}.
               </p>
               <div className="create-user-link mono">{invite.url}</div>
