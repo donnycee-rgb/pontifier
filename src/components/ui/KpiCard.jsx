@@ -61,9 +61,9 @@ function WaveRibbon() {
     >
       <defs>
         <linearGradient id={frontId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#E2E8F0" />
-          <stop offset="35%" stopColor="#CBD5E1" />
-          <stop offset="100%" stopColor="#94A3B8" />
+          <stop offset="0%" stopColor="#DADDE2" />
+          <stop offset="35%" stopColor="#B3B8BF" />
+          <stop offset="100%" stopColor="#7C828B" />
         </linearGradient>
         <linearGradient id={crestId} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#0F172A" stopOpacity="0.95" />

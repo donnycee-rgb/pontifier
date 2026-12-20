@@ -81,3 +81,11 @@
 .dashboard-head-text { min-width: 0; }
 .dashboard-head .dashboard-refresh { margin-top: 0; align-self: center; }
 .dashboard-head .page-sub { margin-bottom: 0; }
+
+/* Design reference overrides */
+.dashboard-page { gap: 1rem; }
+@media (min-width: 1100px) {
+  .dashboard-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .dashboard-grid-bottom { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); }
+}
+.pf-contacts-card > header { background: linear-gradient(100deg, #1b1d22 0%, #2f3238 38%, #a4a8af 62%, #eceef1 82%, #f6f7f8 100%); }

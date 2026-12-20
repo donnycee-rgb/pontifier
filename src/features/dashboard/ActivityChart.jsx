@@ -1,5 +1,7 @@
 import { useMemo } from "react";
+import { TrendingUp } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { PanelCard } from "./PanelCard";
 import "./Charts.css";
 
 function shortDate(ymd) {
@@ -28,44 +30,45 @@ export function ActivityChart({ days }) {
   const peak = data.reduce((best, d) => (d.contacts > (best?.contacts ?? -1) ? d : best), null);
 
   return (
-    <div className="chart-card card">
-      <div className="chart-card-head">
-        <div>
-          <h3 className="chart-card-title">Contacts this week</h3>
-          <div className="chart-card-sub">Last 7 days · peak {peak && peak.contacts ? `${peak.label} (${peak.contacts})` : "none yet"}</div>
+    <PanelCard
+      tone="dark"
+      icon={<TrendingUp className="size-6" strokeWidth={2.4} />}
+      title="Contacts this week"
+      sub={`Last 7 days - peak ${peak && peak.contacts ? `${peak.label} (${peak.contacts})` : "none yet"}`}
+      aside={
+        <div className="text-right">
+          <div className="text-[22px] font-bold leading-none text-[#111318]">{total}</div>
+          <div className="mt-1 text-[11px] font-semibold text-[#2a2d33]">Total</div>
         </div>
-        <div>
-          <div className="chart-kpi">{total}</div>
-          <div className="chart-kpi-label">total</div>
-        </div>
-      </div>
-      <div className="chart-card-body" style={{ minHeight: 230 }}>
-        <ResponsiveContainer width="100%" height={230}>
-          <AreaChart data={data} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
-            <defs>
-              <linearGradient id="contactsFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#111318" stopOpacity={0.14} />
-                <stop offset="100%" stopColor="#111318" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 4" stroke="#eceef2" vertical={false} />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "#8a919e", fontSize: 12 }} />
-            <YAxis tickLine={false} axisLine={false} allowDecimals={false} tick={{ fill: "#8a919e", fontSize: 12 }} />
-            <Tooltip content={<ActivityTooltip />} cursor={{ stroke: "#d3d7de", strokeWidth: 1 }} />
-            <Area
-              type="monotone"
-              dataKey="contacts"
-              stroke="#111318"
-              strokeWidth={2.2}
-              fill="url(#contactsFill)"
-              dot={{ r: 3.5, fill: "#fff", stroke: "#111318", strokeWidth: 2 }}
-              activeDot={{ r: 6, fill: "#111318", stroke: "#fff", strokeWidth: 2 }}
-              animationDuration={1100}
-              animationEasing="ease-out"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+      }
+      className="pf-contacts-card"
+      bodyClassName="px-2 pb-3 pt-4"
+    >
+      <ResponsiveContainer width="100%" height={200}>
+        <AreaChart data={data} margin={{ top: 8, right: 14, left: -18, bottom: 0 }}>
+          <defs>
+            <linearGradient id="contactsFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#6b7079" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#6b7079" stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid stroke="#e3e5e9" />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "#2a2d33", fontSize: 10.5 }} />
+          <YAxis tickLine={false} axisLine={false} allowDecimals={false} tick={{ fill: "#2a2d33", fontSize: 10.5 }} />
+          <Tooltip content={<ActivityTooltip />} cursor={{ stroke: "#c4c8ce", strokeWidth: 1 }} />
+          <Area
+            type="monotone"
+            dataKey="contacts"
+            stroke="#15171b"
+            strokeWidth={2}
+            fill="url(#contactsFill)"
+            dot={{ r: 3.5, fill: "#fff", stroke: "#15171b", strokeWidth: 1.8 }}
+            activeDot={{ r: 6, fill: "#15171b", stroke: "#fff", strokeWidth: 2 }}
+            animationDuration={1100}
+            animationEasing="ease-out"
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </PanelCard>
   );
 }

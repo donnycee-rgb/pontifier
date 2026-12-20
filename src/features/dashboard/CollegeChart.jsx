@@ -1,12 +1,15 @@
+import { useState } from "react";
+import { BarChart3, ChevronDown } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList } from "recharts";
-import { STATUS_COLORS } from "../../utils/palette";
+import { PanelCard } from "./PanelCard";
 import "./Charts.css";
 
+// Monochrome steel palette, as in the design reference
 const SERIES = [
-  { key: "confirmed", label: "Confirmed", color: STATUS_COLORS.confirmed },
-  { key: "soft_yes", label: "Soft yes", color: STATUS_COLORS.soft_yes },
-  { key: "cold", label: "Cold", color: STATUS_COLORS.cold },
-  { key: "lost", label: "Lost", color: STATUS_COLORS.lost },
+  { key: "confirmed", label: "Confirmed", color: "#2b2e34" },
+  { key: "soft_yes", label: "Soft yes", color: "#a4a8af" },
+  { key: "cold", label: "Cold", color: "#6f747c" },
+  { key: "lost", label: "Lost", color: "#0e0f12" },
 ];
 
 function BreakdownTooltip({ active, payload, label }) {
@@ -27,7 +30,8 @@ function BreakdownTooltip({ active, payload, label }) {
 }
 
 export function CollegeChart({ colleges }) {
-  const data = (colleges || []).map((c) => ({
+  const [filter, setFilter] = useState("all");
+  const all = (colleges || []).map((c) => ({
     college: c.code,
     confirmed: c.confirmed,
     soft_yes: c.soft_yes,
@@ -35,59 +39,69 @@ export function CollegeChart({ colleges }) {
     lost: c.lost,
     total: c.confirmed + c.soft_yes + c.cold + c.lost,
   }));
+  const data = filter === "all" ? all : all.filter((d) => d.college === filter);
 
-  if (!data.length) {
-    return (
-      <div className="chart-card card">
-        <h3 className="chart-card-title">Status by college</h3>
-        <p className="chart-empty">No college data yet.</p>
-      </div>
-    );
-  }
-
-  const height = Math.max(240, data.length * 46 + 40);
-  // Wide enough for the longest college code (e.g. COANRE) so no label is cut off
-  const axisWidth = Math.max(72, Math.max(...data.map((d) => d.college.length)) * 9 + 14);
+  const picker = (
+    <label className="relative flex items-center">
+      <span className="sr-only">Filter by college</span>
+      <select
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+        className="h-8 cursor-pointer appearance-none rounded-lg border border-white/15 bg-white/10 py-0 pl-3 pr-8 text-[12px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      >
+        <option value="all" className="text-[#111318]">All Colleges</option>
+        {all.map((d) => (
+          <option key={d.college} value={d.college} className="text-[#111318]">{d.college}</option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2.5 size-3.5 text-white" aria-hidden="true" />
+    </label>
+  );
 
   return (
-    <div className="chart-card card">
-      <div className="chart-card-head">
-        <div>
-          <h3 className="chart-card-title">Status by college</h3>
-          <div className="chart-card-sub">Delegates per status, one row per college</div>
-        </div>
-      </div>
-      <div className="chart-card-body">
-        <ResponsiveContainer width="100%" height={height}>
-          <BarChart data={data} layout="vertical" barSize={18} margin={{ top: 0, right: 40, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 4" stroke="#eceef2" horizontal={false} />
-            <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "#8a919e", fontSize: 12 }} />
-            <YAxis type="category" dataKey="college" width={axisWidth} interval={0} tickLine={false} axisLine={false} tick={{ fill: "#374151", fontSize: 12, fontWeight: 600 }} />
-            <Tooltip content={<BreakdownTooltip />} cursor={{ fill: "rgba(17,19,24,0.035)" }} />
-            {SERIES.map((s, i) => (
-              <Bar
-                key={s.key}
-                dataKey={s.key}
-                name={s.label}
-                stackId="a"
-                fill={s.color}
-                radius={i === SERIES.length - 1 ? [0, 6, 6, 0] : [0, 0, 0, 0]}
-                isAnimationActive={false}
-              >
-                {i === SERIES.length - 1 ? <LabelList dataKey="total" position="right" /> : null}
-              </Bar>
+    <PanelCard
+      tone="dark"
+      icon={<BarChart3 className="size-6" strokeWidth={2.6} />}
+      title="Status by College"
+      sub="Delegates per status, one row per college"
+      aside={all.length ? picker : null}
+      bodyClassName="px-3 pb-3 pt-4"
+    >
+      {!data.length ? (
+        <p className="chart-empty">No college data yet.</p>
+      ) : (
+        <>
+          <ResponsiveContainer width="100%" height={Math.max(170, data.length * 30 + 40)}>
+            <BarChart data={data} layout="vertical" barSize={13} margin={{ top: 0, right: 40, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 4" stroke="#e3e5e9" horizontal={false} />
+              <XAxis type="number" allowDecimals={false} domain={[0, 140]} ticks={[0, 35, 70, 105, 140]} tickLine={false} axisLine={false} tick={{ fill: "#2a2d33", fontSize: 10.5 }} />
+              <YAxis type="category" dataKey="college" width={76} interval={0} tickLine={false} axisLine={false} tick={{ fill: "#2a2d33", fontSize: 11.5, fontWeight: 500 }} />
+              <Tooltip content={<BreakdownTooltip />} cursor={{ fill: "rgba(17,19,24,0.035)" }} />
+              {SERIES.map((s, i) => (
+                <Bar
+                  key={s.key}
+                  dataKey={s.key}
+                  name={s.label}
+                  stackId="a"
+                  fill={s.color}
+                  radius={i === SERIES.length - 1 ? [0, 3, 3, 0] : i === 0 ? [3, 0, 0, 3] : [0, 0, 0, 0]}
+                  isAnimationActive={false}
+                >
+                  {i === SERIES.length - 1 ? <LabelList dataKey="total" position="right" fill="#2a2d33" fontSize={12.5} /> : null}
+                </Bar>
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+          <div className="mt-2 flex flex-wrap justify-center gap-4 text-[10.5px] text-[#2a2d33]">
+            {SERIES.map((s) => (
+              <span key={s.key} className="flex items-center gap-1.5">
+                <span className="size-2 rounded-full" style={{ background: s.color }} aria-hidden="true" />
+                {s.label}
+              </span>
             ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      <div className="chart-legend">
-        {SERIES.map((s) => (
-          <span key={s.key} className="chart-legend-item">
-            <span className="chart-legend-dot" style={{ background: s.color }} />
-            {s.label}
-          </span>
-        ))}
-      </div>
-    </div>
+          </div>
+        </>
+      )}
+    </PanelCard>
   );
 }

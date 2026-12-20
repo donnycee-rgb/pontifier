@@ -1,3 +1,9 @@
+/* Tailwind theme + utilities only (no preflight) so existing page styles stay untouched.
+   Utilities stay unlayered so a class like text-white still beats the plain `a { color }` rule below. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+@source "./";
+
 /* Campaign HQ — light, neutral theme.
    Greys and white with one ink colour for actions. Status colours are used only for data. */
 :root {

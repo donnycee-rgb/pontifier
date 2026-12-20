@@ -1,0 +1,35 @@
+/* Framed silver shell from the design reference. Scoped to .pf-shell so other screens keep their styles. */
+.pf-shell .app-main { background: #e9ebee; }
+.pf-shell .topbar, .pf-shell .app-content { position: relative; z-index: 1; }
+
+@media (min-width: 900px) {
+  .pf-shell { min-height: 100vh; }
+  .pf-shell .app-main--with-sidebar, .pf-shell .app-main { margin-left: 0; }
+  .pf-shell .app-content { max-width: none; padding: 0.75rem 1.4rem 1.5rem 2rem; }
+
+  .pf-shell .topbar { padding: 1rem 1.4rem 0.25rem 2rem; min-height: 72px; }
+  .pf-shell .topbar-search {
+    width: min(336px, 40%); height: 36px; background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.9); color: #4b5058;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(8px);
+  }
+  .pf-shell .topbar-search input { font-size: 0.8rem; }
+  .pf-shell .topbar-search input::placeholder { color: #6b7079; }
+  .pf-shell .topbar .topbar-tools { gap: 1.25rem; }
+
+  .pf-shell .notif-btn {
+    width: 34px; height: 34px; border-radius: 999px; background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 2px 6px rgba(17, 24, 39, 0.08); color: #1f2228;
+  }
+  .pf-shell .notif-badge { background: #e11d2e; color: #fff; }
+
+  .pf-shell .topbar-person { padding: 0; background: transparent; border: 0; box-shadow: none; gap: 0.7rem; color: #1f2228; }
+  .pf-shell .topbar-person-avatar {
+    width: 34px; height: 34px; background: linear-gradient(180deg, #3a3d44 0%, #15171b 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+  .pf-shell .topbar-person-text strong { font-size: 0.8rem; font-weight: 700; color: #111318; }
+  .pf-shell .topbar-person-text small { font-size: 0.68rem; color: #5b6069; }
+  .pf-shell .topbar .sync-status { display: none; }
+}
