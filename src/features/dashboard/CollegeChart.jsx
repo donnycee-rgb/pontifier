@@ -59,7 +59,7 @@ export function CollegeChart({ colleges }) {
       </div>
       <div className="chart-card-body">
         <ResponsiveContainer width="100%" height={height}>
-          <BarChart data={data} layout="vertical" barSize={18} margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
+          <BarChart data={data} layout="vertical" barSize={18} margin={{ top: 0, right: 40, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 4" stroke="#eceef2" horizontal={false} />
             <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "#8a919e", fontSize: 12 }} />
             <YAxis type="category" dataKey="college" width={axisWidth} interval={0} tickLine={false} axisLine={false} tick={{ fill: "#374151", fontSize: 12, fontWeight: 600 }} />
@@ -72,8 +72,7 @@ export function CollegeChart({ colleges }) {
                 stackId="a"
                 fill={s.color}
                 radius={i === SERIES.length - 1 ? [0, 6, 6, 0] : [0, 0, 0, 0]}
-                animationDuration={900}
-                animationBegin={i * 120}
+                isAnimationActive={false}
               >
                 {i === SERIES.length - 1 ? <LabelList dataKey="total" position="right" /> : null}
               </Bar>

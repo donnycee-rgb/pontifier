@@ -23,3 +23,39 @@
   .topbar .sync-status { padding: 0.25rem 0.5rem; font-size: 0.7rem; gap: 0.35rem; }
   .topbar .sync-action { padding: 0.1rem 0.45rem; font-size: 0.68rem; }
 }
+
+/* Phones: the search and the person chip are desktop only */
+.topbar-search, .topbar-person { display: none; }
+
+/* Desktop: no bar across the top. Search and the person sit on the page canvas, as in the mockup */
+@media (min-width: 900px) {
+  .topbar {
+    position: relative; height: auto; min-height: 64px; padding: 1rem 1.5rem 0.25rem;
+    background: transparent; backdrop-filter: none; border-bottom: 0;
+  }
+  .topbar-title { display: none; }
+  .topbar-context { display: none; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 0.55rem; width: min(380px, 42%); height: 40px; padding: 0 1rem;
+    border-radius: 999px; background: #ffffff; border: 1px solid rgba(17, 24, 39, 0.07);
+    box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05); color: var(--ink-3);
+  }
+  .topbar-search input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 0.875rem; color: var(--ink);
+  }
+  .topbar-search:focus-within { box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08), 0 2px 8px rgba(17, 24, 39, 0.05); }
+  .topbar .topbar-tools { margin-left: auto; gap: 0.75rem; }
+  .topbar-person {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+    border-radius: 999px; background: #ffffff; border: 1px solid rgba(17, 24, 39, 0.07);
+    box-shadow: 0 2px 8px rgba(17, 24, 39, 0.05); color: var(--ink-3);
+  }
+  .topbar-person-avatar {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(180deg, #2a2f3a 0%, #111827 100%); color: #ffffff; font-size: 0.75rem; font-weight: 650;
+  }
+  .topbar-person-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .topbar-person-text strong { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+  .topbar-person-text small { font-size: 0.7rem; color: var(--ink-3); text-transform: capitalize; }
+  .topbar .more-menu { display: none; }
+}

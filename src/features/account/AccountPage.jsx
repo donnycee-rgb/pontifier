@@ -5,6 +5,7 @@ import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 import { passwordStrength } from "../../utils/helpers";
 import "./AccountPage.css";
+import { PhoneReminders } from "./PhoneReminders";
 
 export function AccountPage() {
   const { user } = useAuth();
@@ -88,6 +89,7 @@ export function AccountPage() {
           </form>
         </section>
       </div>
+      <PhoneReminders />
     </div>
   );
 }

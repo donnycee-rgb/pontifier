@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { RefreshCw } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../auth/AuthContext";
@@ -39,18 +40,23 @@ export function DashboardPage() {
 
   return (
     <div className="dashboard-page">
-      <h1 className="page-title">Admin dashboard</h1>
-      <p className="page-sub">
-        JKUSA 2027 campaign overview · {user?.name} · Arete in Action
-      </p>
+      <div className="dashboard-head">
+        <div className="dashboard-head-text">
+          <h1 className="page-title">Admin dashboard</h1>
+          <p className="page-sub">
+            JKUSA 2027 campaign overview · {user?.name} · Arete in Action
+          </p>
+        </div>
 
       <div className="dashboard-refresh">
         <span className="mono">
           {updated ? `Updated ${updated.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}` : ""}
         </span>
         <Button variant="ghost" type="button" onClick={refresh} disabled={isFetching}>
+          <RefreshCw size={14} className={isFetching ? "dashboard-spin" : ""} />
           {isFetching ? "Updating…" : "Refresh"}
         </Button>
+      </div>
       </div>
 
       {error ? <p className="login-error">{error.message || "Failed to load dashboard"}</p> : null}
