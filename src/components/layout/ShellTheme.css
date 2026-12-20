@@ -75,3 +75,48 @@
   background: #15171b; color: #ffffff; border-color: transparent;
 }
 .pf-shell .call-list-header-actions .ui-btn--ghost:hover { background: #2a2d33; }
+
+/* Analytics: the two chart and table sections sit side by side at equal width from laptop size up.
+   The college table is compacted so both halves hold the same content. Team performance stays full width. */
+@media (min-width: 1100px) {
+  .pf-shell .analytics-page {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: stretch;
+  }
+  .pf-shell .analytics-page > * { min-width: 0; }
+  .pf-shell .analytics-page > .analytics-stats-row,
+  .pf-shell .analytics-page > .analytics-cards,
+  .pf-shell .analytics-page > .analytics-section:last-child { grid-column: 1 / -1; }
+
+  /* Compact college table for the half-width column */
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-table-wrap { max-height: none; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-table { min-width: 0; font-size: 0.76rem; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-section-sub { font-size: 0.74rem; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-th { padding: 0.45rem 0.4rem; font-size: 0.6rem; letter-spacing: 0.02em; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-table td { padding: 0.45rem 0.4rem; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-meter { gap: 0.3rem; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-meter-track { width: 34px; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-code { font-size: 0.6rem; padding: 0.05rem 0.3rem; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-name { line-height: 1.3; }
+  /* Half width: keep Delegates, Reached %, This week and Confirmed; the bar and "Ever reached" move to the wide view */
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-table th:nth-child(3),
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-table td:nth-child(3),
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-meter-track { display: none; }
+  .pf-shell .analytics-page > .analytics-section:not(:last-child):has(.analytics-table) .analytics-table td:first-child { white-space: normal; }
+}
+
+/* Call list: three equal cards across from laptop size, four on large screens.
+   Cards are compacted so the action row still fits. */
+@media (min-width: 1100px) {
+  .pf-shell .call-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; align-items: stretch; }
+  .pf-shell .call-list > * { min-width: 0; }
+  .pf-shell .call-card { padding: 0.75rem 0.8rem; gap: 0.5rem; }
+  .pf-shell .call-card-name { font-size: 0.88rem; }
+  .pf-shell .call-card-meta { font-size: 0.72rem; flex-wrap: wrap; gap: 0.3rem 0.5rem; }
+  .pf-shell .call-card-actions { padding-top: 0.55rem; gap: 0.4rem; }
+  .pf-shell .call-card-actions > .ui-btn { padding-top: 0.42rem; padding-bottom: 0.42rem; font-size: 0.8rem; }
+  .pf-shell .call-card-date { padding: 0.35rem 0.45rem; font-size: 0.75rem; width: 8.6rem; }
+  .pf-shell .call-card-reason { font-size: 0.66rem; }
+}
+@media (min-width: 1600px) {
+  .pf-shell .call-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
