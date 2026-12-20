@@ -148,3 +148,29 @@
   .pf-shell .register-name-text { font-size: 0.86rem; }
   .pf-shell .register-table-name { padding: 0.6rem 0.7rem; }
 }
+
+/* Sidebar: hovering a page keeps its label white on the dark rail. The active page keeps its
+   raised pill on hover instead of switching to the light page-link colours. */
+.pf-shell aside nav a { color: #d4d7dc; }
+.pf-shell aside nav a:hover,
+.pf-shell aside nav a:focus-visible { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+.pf-shell aside nav a[aria-current="page"],
+.pf-shell aside nav a[aria-current="page"]:hover,
+.pf-shell aside nav a[aria-current="page"]:focus-visible {
+  color: #ffffff; background: linear-gradient(90deg, #4a4e56, #383b42);
+}
+
+/* Register polish: names lead, college and status sit together on the second line,
+   today's column is tinted with a crisp divider, quiet dashes and softer tick buttons. */
+.pf-shell .register-name-text { font-weight: 600; color: #0f172a; }
+.pf-shell .register-name-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+.pf-shell .register-name-meta .ui-badge { font-size: 0.66rem; }
+.pf-shell .register-table tbody td:last-child { background: rgba(248, 250, 252, 0.8); border-left: 1px solid #e2e8f0; }
+.pf-shell .register-table thead th:last-child { border-left: 1px solid rgba(255, 255, 255, 0.08); }
+.pf-shell .register-table tbody tr:hover td { background: rgba(248, 250, 252, 0.6); }
+.pf-shell .register-table tbody tr:hover td:last-child { background: rgba(241, 245, 249, 0.9); }
+.pf-shell .reg-cell--empty { color: #cbd5e1; }
+.pf-shell .reg-cell--action .reg-cell-btn { border-color: #e2e8f0; background: #ffffff; color: #334155; box-shadow: none; }
+.pf-shell .reg-cell--action .reg-cell-btn:hover { border-color: #cbd5e1; background: #f8fafc; }
+/* Calmer canvas on this page: the diagonal arc sits lighter behind the header */
+.pf-shell:has(.register-page) [aria-hidden="true"]:has(> svg[viewBox="0 0 1200 900"]) { opacity: 0.25; }

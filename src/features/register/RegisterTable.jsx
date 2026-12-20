@@ -45,12 +45,14 @@ export function RegisterTable({
             <tr key={del.id}>
               <td className="register-table-sticky register-table-name">
                 <div className="register-name-row">
+                  <span className="register-name-text">{del.name}</span>
+                </div>
+                <div className="register-name-meta mono">
+                  <span>{del.college}</span>
                   <Badge variant={statusVariant(del.status)}>
                     {delegateStatusLabel(del.status)}
                   </Badge>
-                  <span className="register-name-text">{del.name}</span>
                 </div>
-                <div className="register-name-meta mono">{del.college}</div>
               </td>
               {dates.map((d) => {
                 const isToday = d === todayStr;
