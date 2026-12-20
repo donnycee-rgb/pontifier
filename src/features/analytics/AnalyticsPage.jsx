@@ -7,6 +7,7 @@ import { useRealtime } from "../../hooks/useRealtime";
 import { useDebouncedCallback } from "../../hooks/useDebouncedCallback";
 import { Modal } from "../../components/ui/Modal";
 import "./AnalyticsPage.css";
+import { LogoLoader } from "../../components/ui/LogoLoader";
 
 function unwrap(res) {
   const b = res.data;
@@ -417,7 +418,7 @@ export function AnalyticsPage() {
       <p className="page-sub">Campaign performance · Pontifex 2027 · Figures cover all logged contacts unless stated</p>
 
       {error ? <p className="login-error">{error}</p> : null}
-      {loading ? <p className="analytics-loading">Loading…</p> : null}
+      {loading ? <LogoLoader size={44} /> : null}
 
       {!loading && (
         <>

@@ -11,6 +11,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { CallLogDialog } from "./CallLogDialog";
 import "./CallList.css";
+import { LogoLoader } from "../../components/ui/LogoLoader";
 
 const SHOW_LIMIT = 50;
 const NO_DELEGATES = [];
@@ -245,7 +246,7 @@ export function CallListPage() {
 
       {notice ? <p className="call-list-notice">{notice}</p> : null}
       {error || loadError ? <p className="login-error">{error || loadError.message}</p> : null}
-      {isPending ? <p className="call-list-loading">Loading…</p> : null}
+      {isPending ? <LogoLoader size={44} /> : null}
 
       {!isPending && items.length === 0 ? (
         <div className="call-list-empty card">

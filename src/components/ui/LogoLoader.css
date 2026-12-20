@@ -1,0 +1,36 @@
+.logo-loader {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.9rem; padding: 2rem 1rem; text-align: center;
+}
+.logo-loader--full { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
+
+.logo-loader-tile { fill: #161b22; }
+.logo-loader-mark path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: logo-loader-draw 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation-delay: var(--d, 0s);
+}
+/* Draws in, holds, then wipes away and starts again */
+@keyframes logo-loader-draw {
+  0% { stroke-dashoffset: 1; }
+  40% { stroke-dashoffset: 0; }
+  60% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+
+.logo-loader-text {
+  margin: 0; font-size: 0.9rem; color: var(--ink-3);
+  animation: logo-loader-fade 2.4s ease both;
+}
+@keyframes logo-loader-fade {
+  0% { opacity: 0; transform: translateY(4px); }
+  15% { opacity: 1; transform: translateY(0); }
+  85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader-mark path { animation: none; stroke-dashoffset: 0; }
+  .logo-loader-text { animation: none; }
+}

@@ -8,6 +8,7 @@ import { CreateUserForm } from "./CreateUserForm";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
 import "./TeamPage.css";
+import { LogoLoader } from "../../components/ui/LogoLoader";
 
 const USERS_KEY = ["users"];
 const NO_MEMBERS = [];
@@ -104,7 +105,7 @@ export function TeamPage() {
       </div>
 
       {error || loadError ? <p className="login-error">{error || loadError.message || "Failed to load team"}</p> : null}
-      {isPending ? <p>Loading</p> : null}
+      {isPending ? <LogoLoader size={44} /> : null}
 
       {!isPending ? (
         <div className="team-grid">

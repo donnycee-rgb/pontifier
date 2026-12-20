@@ -13,6 +13,7 @@ import { useDebouncedCallback } from "../../hooks/useDebouncedCallback";
 import { useDashboardQuery, DASHBOARD_KEY } from "../../hooks/useDashboardQuery";
 import { Button } from "../../components/ui/Button";
 import "./DashboardPage.css";
+import { LogoLoader } from "../../components/ui/LogoLoader";
 
 const RECENT_LIMIT = 12;
 
@@ -53,7 +54,7 @@ export function DashboardPage() {
       </div>
 
       {error ? <p className="login-error">{error.message || "Failed to load dashboard"}</p> : null}
-      {isPending ? <p className="dashboard-loading">Loading…</p> : null}
+      {isPending ? <LogoLoader size={44} /> : null}
 
       {data ? (
         <>

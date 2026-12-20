@@ -21,6 +21,7 @@ import { Input } from "../../components/ui/Input";
 import { useIsNarrow } from "../../hooks/useMediaQuery";
 import { delegateStatusLabel } from "../../utils/statusFormat";
 import "./DelegatesPage.css";
+import { LogoLoader } from "../../components/ui/LogoLoader";
 
 const NO_DELEGATES = [];
 
@@ -360,17 +361,19 @@ export function DelegatesPage() {
       </div>
       )}
 
-      {isPending ? <p className="delegates-loading">Loading…</p> : null}
+      {isPending ? <LogoLoader size={44} /> : null}
 
-      <DelegateList
-        key={`${search}|${college}|${status}|${followUp}`}
-        rows={visible}
-        onRowClick={setSelected}
-        canSelect={canBulk && (!narrow || selectMode)}
-        selectedIds={selectedIds}
-        onToggle={toggleOne}
-        onToggleAll={toggleAll}
-      />
+      {isPending ? null : (
+        <DelegateList
+          key={`${search}|${college}|${status}|${followUp}`}
+          rows={visible}
+          onRowClick={setSelected}
+          canSelect={canBulk && (!narrow || selectMode)}
+          selectedIds={selectedIds}
+          onToggle={toggleOne}
+          onToggleAll={toggleAll}
+        />
+      )}
 
       <DelegatePanel
         open={Boolean(selected)}

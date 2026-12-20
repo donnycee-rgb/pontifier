@@ -9,6 +9,7 @@ import { fetchColleges } from "../../services/colleges.service.js";
 import { todayYmd } from "../../utils/helpers";
 import { RegisterTable } from "./RegisterTable";
 import "./RegisterPage.css";
+import { LogoLoader } from "../../components/ui/LogoLoader";
 
 const NO_DELEGATES = [];
 const NO_DATES = [];
@@ -165,7 +166,7 @@ export function RegisterPage() {
         </p>
       </div>
 
-      {isPending ? <p className="register-loading">Loading…</p> : null}
+      {isPending ? <LogoLoader size={44} /> : null}
 
       {!isPending ? (
         <RegisterTable

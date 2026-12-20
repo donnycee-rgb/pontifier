@@ -3,6 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Shown until the app code loads: the mark draws itself and wipes away, over and over -->
+    <style>
+      html, body { margin: 0; background: #f7f8f9; }
+      .boot-splash {
+        min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 14px;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 14px; color: #6b7280;
+      }
+      .boot-splash path {
+        stroke-dasharray: 1 1; stroke-dashoffset: 1;
+        animation: boot-draw 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite; animation-delay: var(--d, 0s);
+      }
+      @keyframes boot-draw {
+        0% { stroke-dashoffset: 1; } 40% { stroke-dashoffset: 0; }
+        60% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; }
+      }
+      @media (prefers-reduced-motion: reduce) { .boot-splash path { animation: none; stroke-dashoffset: 0; } }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Primary SEO -->
@@ -67,7 +85,21 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-splash" role="status">
+        <svg width="56" height="56" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#161b22" />
+          <g fill="none" stroke="#F9FAFB" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path pathLength="1" style="--d: 0s" d="M4.5 9.5 Q9.5 7.4 15 10 V14.5 Q9.5 12.2 4.5 14.2 Z" />
+            <path pathLength="1" style="--d: 0.12s" d="M27.5 9.5 Q22.5 7.4 17 10 V14.5 Q22.5 12.2 27.5 14.2 Z" />
+            <path pathLength="1" style="--d: 0.24s" d="M16 10 V15" />
+            <path pathLength="1" style="--d: 0.36s" d="M5 18 H27" />
+            <path pathLength="1" style="--d: 0.48s" d="M6.5 18 Q16 28.5 25.5 18" />
+          </g>
+        </svg>
+        <p>Loading your campaign</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

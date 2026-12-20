@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { LogoLoader } from "./components/ui/LogoLoader";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { ProtectedLayout } from "./components/layout/ProtectedLayout";
@@ -42,7 +43,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Suspense fallback={<p style={{ padding: "2rem", color: "var(--text3)" }}>Loading…</p>}>
+        <Suspense fallback={<LogoLoader fullscreen />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
