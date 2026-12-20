@@ -33,3 +33,45 @@
   .pf-shell .topbar-person-text small { font-size: 0.68rem; color: #5b6069; }
   .pf-shell .topbar .sync-status { display: none; }
 }
+
+/* ---- Inner pages: same card language as the dashboard, compact spacing kept ---- */
+.pf-shell .page-title { position: relative; padding-left: 0.9rem; }
+.pf-shell .page-title::before {
+  content: ""; position: absolute; left: 0; top: 0.15em; bottom: 0.15em; width: 4px; border-radius: 2px; background: #111318;
+}
+
+/* Cards and panels: 14px radius, hairline border, soft shadow */
+.pf-shell .card, .pf-shell .panel {
+  border-radius: 14px; border: 1px solid rgba(17, 24, 39, 0.06);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 22px rgba(17, 24, 39, 0.06);
+}
+
+/* Stat cards with the thin ribbon along the bottom edge */
+.pf-shell .analytics-stats-row > *, .pf-shell .analytics-cards > .analytics-card {
+  position: relative; overflow: hidden; border-radius: 14px; background: #ffffff;
+  border: 1px solid rgba(17, 24, 39, 0.06); box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 22px rgba(17, 24, 39, 0.06);
+}
+.pf-shell .analytics-stats-row > *::after, .pf-shell .analytics-cards > .analytics-card::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'><path d='M0 9 C 26 4, 52 13, 84 8 S 138 3, 168 7 S 192 10, 200 6 L 200 20 L 0 20 Z' fill='rgba(17,24,39,0.05)'/></svg>") no-repeat bottom / 100% 100%;
+}
+
+/* Chart and section headers: the same dark band as the dashboard charts */
+.pf-shell .analytics-section { overflow: hidden; }
+.pf-shell .analytics-section > div:first-child {
+  margin: -1.4rem -1.4rem 0; padding: 0.85rem 1.4rem 0.95rem; color: #ffffff;
+  background: linear-gradient(100deg, #15181e 0%, #232832 62%, #2d3340 100%);
+}
+.pf-shell .analytics-section > div:first-child .analytics-section-title { color: #ffffff; }
+.pf-shell .analytics-section > div:first-child .analytics-section-sub { color: #aeb4bf; }
+
+/* Header action buttons match the dashboard Refresh pill */
+.pf-shell .call-list-header-actions .ui-btn--ghost,
+.pf-shell .team-page-header .ui-btn--primary,
+.pf-shell .account-page .ui-btn--ghost {
+  border-radius: 999px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+.pf-shell .call-list-header-actions .ui-btn--ghost {
+  background: #15171b; color: #ffffff; border-color: transparent;
+}
+.pf-shell .call-list-header-actions .ui-btn--ghost:hover { background: #2a2d33; }
