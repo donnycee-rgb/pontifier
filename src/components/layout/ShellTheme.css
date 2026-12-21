@@ -198,3 +198,6 @@
   }
   .pf-shell aside { height: calc(100vh - 2.6rem - 16px); }
 }
+
+/* Every screen size: the top bar stays put while the page scrolls */
+.pf-shell .topbar { position: sticky; top: 0; z-index: 60; background: rgba(240, 241, 243, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
