@@ -179,3 +179,22 @@
 .pf-shell .topbar { z-index: 60; }
 .pf-shell .pf-content,
 .pf-shell .app-content { z-index: auto; }
+
+/* Laptops and tablets: the top bar stays at the top while the page scrolls. Phones keep it scrolling
+   (the bottom bar is the one that stays on screen there). */
+@media (min-width: 900px) {
+  .pf-shell .topbar { position: sticky; top: 0; z-index: 60; background: rgba(240, 241, 243, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .pf-shell aside { position: sticky; top: 8px; align-self: flex-start; height: calc(100vh - 16px); }
+}
+
+/* Laptops and tablets: the footer line stays pinned to the bottom of the screen.
+   The page keeps room above it so nothing sits underneath. */
+@media (min-width: 900px) {
+  .pf-shell { padding-bottom: 2.6rem; }
+  .pf-shell > footer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+    height: 2.6rem; padding: 0 1rem; margin: 0; background: #16181c;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .pf-shell aside { height: calc(100vh - 2.6rem - 16px); }
+}
