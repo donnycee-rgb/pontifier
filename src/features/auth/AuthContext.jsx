@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useState, useEffect } from "react";
 import { getStoredToken, clearAuthStorage } from "../../services/api.js";
 import { loginRequest, fetchMe, logoutRequest, persistSession } from "../../services/auth.service.js";
+import { useQueryClient } from "@tanstack/react-query";
+import { clearOfflineCache } from "../../services/offlineCache.js";
 
 const AuthContext = createContext(null);
 
@@ -55,6 +57,7 @@ function mapUser(u) {
 }
 
 export function AuthProvider({ children }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [ready, setReady] = useState(false);
@@ -114,6 +117,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     await logoutRequest();
     clearCachedSession();
+    clearOfflineCache(queryClient);
     setToken(null);
     setUser(null);
   }, []);

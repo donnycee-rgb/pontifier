@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
 import App from "./App.jsx";
 import { startInstallTracking } from "./services/install.js";
+import { restoreOfflineCache, watchOfflineCache } from "./services/offlineCache.js";
 
 // Keep data for 30 seconds before it is treated as stale. Pages show what they already have
 // and refresh in the background, instead of clearing the screen on every visit.
@@ -26,10 +27,15 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
   });
 }
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </StrictMode>
-);
+watchOfflineCache(queryClient);
+
+// Show the saved copy of the lists first, so the app opens with data even with no signal
+restoreOfflineCache(queryClient).finally(() => {
+  createRoot(document.getElementById("root")).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </StrictMode>
+  );
+});
