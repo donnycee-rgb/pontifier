@@ -8,6 +8,7 @@ import { useRegisterQuery, patchRegisterCell, REGISTER_KEY } from "../../hooks/u
 import { fetchColleges } from "../../services/colleges.service.js";
 import { todayYmd } from "../../utils/helpers";
 import { RegisterTable } from "./RegisterTable";
+import { StartHereCard } from "../onboarding/StartHereCard";
 import "./RegisterPage.css";
 import { LogoLoader } from "../../components/ui/LogoLoader";
 
@@ -126,6 +127,7 @@ export function RegisterPage() {
         Daily contact sheet · <span className="register-sub-desktop">Today is the rightmost column · </span>Tick and record outcome for each delegate you reach.
       </p>
 
+      <StartHereCard />
       {error || loadError ? <p className="login-error">{error || loadError.message || "Failed to load register"}</p> : null}
       {notice ? <p className="register-hint mono">{notice}</p> : null}
 

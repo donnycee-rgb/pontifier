@@ -35,6 +35,9 @@ const TeamPage = lazy(() =>
 const AccountPage = lazy(() =>
   import("./features/account/AccountPage").then((m) => ({ default: m.AccountPage }))
 );
+const GuidePage = lazy(() =>
+  import("./features/onboarding/GuidePage").then((m) => ({ default: m.GuidePage }))
+);
 
 // Send any contacts saved while offline as soon as the browser reconnects
 startOutboxSync();
@@ -57,6 +60,7 @@ function App() {
               <Route path="/delegates" element={<DelegatesPage />} />
               <Route path="/team" element={<TeamPage />} />
               <Route path="/account" element={<AccountPage />} />
+              <Route path="/guide" element={<GuidePage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
