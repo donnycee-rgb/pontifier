@@ -4,6 +4,42 @@ import { loginRequest, fetchMe, logoutRequest, persistSession } from "../../serv
 
 const AuthContext = createContext(null);
 
+// The signed-in user is cached on this device so the app opens straight into the last
+// session, even offline. The session ends after SESSION_MAX_DAYS from the original login.
+const SESSION_KEY = "campaign_hq_session";
+const SESSION_MAX_MS = 30 * 24 * 60 * 60 * 1000;
+
+function readCachedSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const { user, loginAt } = JSON.parse(raw);
+    if (!user || !loginAt || Date.now() - loginAt > SESSION_MAX_MS) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return { user, loginAt };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedSession(user, loginAt) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ user, loginAt }));
+  } catch {
+    /* storage can be unavailable in private windows; the session still works in memory */
+  }
+}
+
+function clearCachedSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 function mapUser(u) {
   if (!u) return null;
   return {
@@ -25,20 +61,28 @@ export function AuthProvider({ children }) {
 
   const bootstrap = useCallback(async () => {
     const t = getStoredToken();
-    if (!t) {
+    const cached = t ? readCachedSession() : null;
+    if (!t || !cached) {
+      if (t) clearAuthStorage();
+      clearCachedSession();
       setReady(true);
       return;
     }
+    // Open straight into the cached session; the server check runs in the background.
+    setToken(t);
+    setUser(cached.user);
+    setReady(true);
     try {
       const data = await fetchMe();
-      setToken(t);
       setUser(mapUser(data.user));
-    } catch {
-      clearAuthStorage();
-      setToken(null);
-      setUser(null);
-    } finally {
-      setReady(true);
+    } catch (err) {
+      // Only a rejected session ends it. Offline or a server outage keeps the user in.
+      if (err?.response?.status === 401) {
+        clearAuthStorage();
+        clearCachedSession();
+        setToken(null);
+        setUser(null);
+      }
     }
   }, []);
 
@@ -46,9 +90,18 @@ export function AuthProvider({ children }) {
     bootstrap();
   }, [bootstrap]);
 
+  // Keep the cached copy in step with the signed-in user, keeping the original login time
+  useEffect(() => {
+    if (user && token) {
+      const existing = readCachedSession();
+      writeCachedSession(user, existing?.loginAt || Date.now());
+    }
+  }, [user, token]);
+
   const login = useCallback(async (email, password) => {
     const data = await loginRequest(email, password);
     persistSession(data.accessToken, data.refreshToken);
+    writeCachedSession(mapUser(data.user), Date.now());
     setToken(data.accessToken);
     const u = mapUser(data.user);
     setUser(u);
@@ -60,6 +113,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     await logoutRequest();
+    clearCachedSession();
     setToken(null);
     setUser(null);
   }, []);
@@ -73,6 +127,7 @@ export function AuthProvider({ children }) {
 
   const setSessionFromAuthPayload = useCallback((data) => {
     persistSession(data.accessToken, data.refreshToken);
+    writeCachedSession(mapUser(data.user), Date.now());
     setToken(data.accessToken);
     setUser(mapUser(data.user));
   }, []);

@@ -174,3 +174,8 @@
 .pf-shell .reg-cell--action .reg-cell-btn:hover { border-color: #cbd5e1; background: #f8fafc; }
 /* Calmer canvas on this page: the diagonal arc sits lighter behind the header */
 .pf-shell:has(.register-page) [aria-hidden="true"]:has(> svg[viewBox="0 0 1200 900"]) { opacity: 0.25; }
+
+/* Phones: the top bar sits above the page so its dropdowns (the account menu) are never hidden behind content */
+.pf-shell .topbar { z-index: 60; }
+.pf-shell .pf-content,
+.pf-shell .app-content { z-index: auto; }
