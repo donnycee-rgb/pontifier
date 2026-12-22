@@ -4,12 +4,12 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { PanelCard } from "./PanelCard";
 import "./Charts.css";
 
-// Monochrome steel palette, as in the design reference
+// Same colours as the status donut, so each status looks the same on both charts
 const SERIES = [
-  { key: "confirmed", label: "Confirmed", color: "#2b2e34" },
-  { key: "soft_yes", label: "Soft yes", color: "#a4a8af" },
-  { key: "cold", label: "Cold", color: "#6f747c" },
-  { key: "lost", label: "Lost", color: "#0e0f12" },
+  { key: "confirmed", label: "Confirmed", color: "#16a34a" },
+  { key: "soft_yes", label: "Soft yes", color: "#f59e0b" },
+  { key: "cold", label: "Cold", color: "#5b6069" },
+  { key: "lost", label: "Lost", color: "#15171b" },
 ];
 
 function BreakdownTooltip({ active, payload, label }) {
