@@ -6,8 +6,9 @@ const STORE = "queries";
 const SNAPSHOT_KEY = "snapshot";
 const LAST_SYNC_KEY = "campaign_hq_last_sync";
 
-// Only these lists are kept on the device. Auth and other data are never stored here.
-const PERSISTED_ROOTS = ["register", "delegates", "dashboard"];
+// Every list the app reads is kept on the device. Sign-in and session data are not queries, so they are never stored here.
+// Sign-out clears this copy (clearOfflineCache), so the next person on a shared phone sees nothing old.
+const PERSISTED_ROOTS = ["register", "delegates", "dashboard", "analytics", "users", "notifications"];
 
 let dbPromise = null;
 
