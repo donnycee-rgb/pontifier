@@ -216,35 +216,27 @@ function CollegeResponsivenessSection({ colleges }) {
       bodyClassName="p-0"
     >
       <div className="analytics-table-wrap">
-        <table className="analytics-table">
+        <table className="analytics-table analytics-table--compact">
           <thead>
             <tr>
               <th className="analytics-th analytics-th--left">College</th>
               <SortHeader label="Delegates" k="total" sort={sort} />
-              <SortHeader label="Ever reached" k="ever" sort={sort} />
-              <SortHeader label="Reached %" k="reached" sort={sort} />
-              <SortHeader label="This week" k="week" sort={sort} />
+              <SortHeader label="Reach %" k="reached" sort={sort} />
+              <SortHeader label="Week" k="week" sort={sort} />
               <SortHeader label="Confirmed" k="confirmed" sort={sort} />
-              <SortHeader label="Confirm rate" k="confirmRate" sort={sort} />
+              <SortHeader label="Confirm %" k="confirmRate" sort={sort} />
               <SortHeader label="Yield" k="yieldPct" sort={sort} />
-              <SortHeader label="Share of confirmed" k="share" sort={sort} />
+              <SortHeader label="Share" k="share" sort={sort} />
             </tr>
           </thead>
           <tbody>
             {sort.sorted.map((r) => (
               <tr key={r.label}>
-                <td>
+                <td title={r.name}>
                   <span className="analytics-code">{r.label}</span>
-                  <span className="analytics-name">{r.name}</span>
                 </td>
                 <td className="num">{r.total}</td>
-                <td className="num">{r.ever}</td>
-                <td className="num">
-                  <div className="analytics-meter">
-                    <span className="analytics-meter-track"><span className="analytics-meter-fill" style={{ width: `${r.reached}%` }} /></span>
-                    <span>{r.reached}%</span>
-                  </div>
-                </td>
+                <td className="num">{r.reached}%</td>
                 <td className="num">{r.week}</td>
                 <td className="num">{r.confirmed}</td>
                 <td className="num">{r.confirmRate}%</td>
@@ -257,7 +249,6 @@ function CollegeResponsivenessSection({ colleges }) {
             <tr className="analytics-totals">
               <td>Totals</td>
               <td className="num">{totals.total}</td>
-              <td className="num">{totals.ever}</td>
               <td className="num">{totals.reached}%</td>
               <td className="num">{totals.week}</td>
               <td className="num">{totals.confirmed}</td>

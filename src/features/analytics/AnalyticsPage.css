@@ -36,6 +36,14 @@
 .analytics-table tbody tr:hover td { background: var(--surface-2); }
 .analytics-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Compact college table for the half-width panel: no horizontal scroll, one line per college. */
+.analytics-table--compact { min-width: 0; font-size: 0.74rem; }
+.analytics-table--compact td { padding: 0.3rem 0.18rem; white-space: nowrap; }
+.analytics-table--compact td:first-child, .analytics-table--compact .analytics-th--left { padding-left: 0.7rem; }
+.analytics-table--compact td:last-child, .analytics-table--compact .analytics-th:last-child { padding-right: 0.7rem; }
+.analytics-table--compact .analytics-th { padding: 0.45rem 0.18rem; font-size: 0.56rem; letter-spacing: 0.01em; white-space: normal; line-height: 1.15; }
+.analytics-table--compact .analytics-code { margin-right: 0; padding: 0.1rem 0.35rem; font-size: 0.66rem; }
+
 .analytics-th { padding: 0.5rem 0.75rem; font-size: 0.7rem; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
 .analytics-th--left { text-align: left; }
 .analytics-th--right { text-align: right; }
