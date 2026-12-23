@@ -99,3 +99,19 @@
   .analytics-detail dt { font-size: 0.82rem; color: var(--ink-3); }
   .analytics-detail dd { margin: 0; font-family: var(--display); font-weight: 650; color: var(--ink); }
 }
+
+/* Team performance: dashboard-style ranked rows with a toggle between confirmed and contacts */
+.analytics-team-compact { border: 0; max-height: none; overflow: visible; }
+.analytics-team-toggle { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 0.8rem; border-radius: 999px; background: #eceae5; }
+.analytics-team-toggle button { border: 0; background: transparent; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+.analytics-team-toggle button[aria-pressed="true"] { background: #15171b; color: #ffffff; }
+.analytics-team-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.analytics-team-list li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 12px; background: #f4f5f7; }
+.analytics-team-rank { width: 1.6rem; height: 1.6rem; border-radius: 999px; display: grid; place-items: center; background: #e4e2dd; color: #2a2d33; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; }
+.analytics-team-rank.is-first { background: #15171b; color: #ffffff; }
+.analytics-team-main { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.analytics-team-name { font-size: 0.86rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.analytics-team-bar { display: block; height: 4px; border-radius: 4px; background: #dcdad5; overflow: hidden; }
+.analytics-team-bar > span { display: block; height: 100%; border-radius: 4px; background: #1b1d22; }
+.analytics-team-sub { font-size: 0.7rem; color: var(--ink-3); }
+.analytics-team-value { min-width: 2.5rem; text-align: right; font-size: 0.95rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }

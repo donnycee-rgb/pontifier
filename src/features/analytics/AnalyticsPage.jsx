@@ -6,6 +6,8 @@ import { api } from "../../services/api.js";
 import { useRealtime } from "../../hooks/useRealtime";
 import { useDebouncedCallback } from "../../hooks/useDebouncedCallback";
 import { Modal } from "../../components/ui/Modal";
+import { PanelCard } from "../dashboard/PanelCard";
+import { BarChart3, Trophy, TrendingUp } from "lucide-react";
 import "./AnalyticsPage.css";
 import { LogoLoader } from "../../components/ui/LogoLoader";
 
@@ -115,11 +117,14 @@ function BestDaysSection({ days }) {
   const max = Math.max(...days.map((d) => Number(d.total_contacts)), 1);
 
   return (
-    <div className="analytics-section card">
-      <div>
-        <h3 className="analytics-section-title">Best contact days</h3>
-        <p className="analytics-section-sub">Contacts logged per day of the week, all time</p>
-      </div>
+    <PanelCard
+      className="analytics-section"
+      tone="dark"
+      icon={<TrendingUp className="size-5" strokeWidth={2.4} />}
+      title="Best contact days"
+      sub={"Contacts logged per day of the week, all time"}
+      bodyClassName="p-4"
+    >
       <div className="analytics-days">
         {DAY_NAMES.map((name, i) => {
           const d = days.find((x) => Number(x.day_num) === i);
@@ -130,25 +135,14 @@ function BestDaysSection({ days }) {
             <div key={name} className="analytics-day-col" title={`${total} contacts, ${confirmed} confirmed`}>
               <div className="analytics-day-count">{total}</div>
               <div className="analytics-day-track">
-                <div
-                  className="analytics-day-bar"
-                  style={{
-                    height: `${height}%`,
-                    background: "linear-gradient(180deg,#7fb0f5 0%,#3b82f6 100%)",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "flex-end",
-                  }}
-                >
-                  <span style={{ display: "block", width: "100%", background: "#0F9D58", height: `${total > 0 ? (confirmed / total) * 100 : 0}%` }} />
-                </div>
+                <div className="analytics-day-bar" style={{ height: `${height}%` }} />
               </div>
               <div className="analytics-day-label">{name}</div>
             </div>
           );
         })}
       </div>
-    </div>
+    </PanelCard>
   );
 }
 
@@ -179,11 +173,14 @@ function CollegeResponsivenessSection({ colleges }) {
 
   if (!colleges?.length) return null;
   return (
-    <div className="analytics-section card">
-      <div>
-        <h3 className="analytics-section-title">College responsiveness</h3>
-        <p className="analytics-section-sub">Share of each college&apos;s delegates reached at least once. Click a heading to sort.</p>
-      </div>
+    <PanelCard
+      className="analytics-section"
+      tone="dark"
+      icon={<BarChart3 className="size-5" strokeWidth={2.6} />}
+      title="College responsiveness"
+      sub={"Share of each college's delegates reached at least once. Click a heading to sort."}
+      bodyClassName="p-0"
+    >
       <div className="analytics-table-wrap">
         <table className="analytics-table">
           <thead>
@@ -207,7 +204,7 @@ function CollegeResponsivenessSection({ colleges }) {
                 <td className="num">{r.ever}</td>
                 <td className="num">
                   <div className="analytics-meter">
-                    <span className="analytics-meter-track"><span className="analytics-meter-fill" style={{ width: `${r.reached}%`, background: "#0F9D58" }} /></span>
+                    <span className="analytics-meter-track"><span className="analytics-meter-fill" style={{ width: `${r.reached}%` }} /></span>
                     <span>{r.reached}%</span>
                   </div>
                 </td>
@@ -232,7 +229,7 @@ function CollegeResponsivenessSection({ colleges }) {
             </span>
             <span className="analytics-card-name">{r.name}</span>
             <span className="analytics-meter-track analytics-card-meter">
-              <span className="analytics-meter-fill" style={{ width: `${r.reached}%`, background: "#0F9D58" }} />
+              <span className="analytics-meter-fill" style={{ width: `${r.reached}%` }} />
             </span>
             <span className="analytics-card-foot">{r.ever} of {r.total} delegates reached · tap for more</span>
           </button>
@@ -252,7 +249,7 @@ function CollegeResponsivenessSection({ colleges }) {
           />
         ) : null}
       </Modal>
-    </div>
+    </PanelCard>
   );
 }
 
@@ -290,45 +287,47 @@ function TeamPerformanceSection({ members }) {
 
   if (!members?.length) return null;
   return (
-    <div className="analytics-section card">
-      <div>
-        <h3 className="analytics-section-title">Team performance</h3>
-        <p className="analytics-section-sub">
-          All active users. Conversion is confirmed ÷ total contacts logged by that person.
-        </p>
-      </div>
-      <div className="analytics-table-wrap analytics-table-wrap--tall">
-        <table className="analytics-table">
-          <thead>
-            <tr>
-              <th className="analytics-th analytics-th--left">Name</th>
-              <th className="analytics-th analytics-th--left">Role</th>
-              <SortHeader label="Assigned" k="assigned" sort={sort} />
-              <SortHeader label="Today" k="today" sort={sort} />
-              <SortHeader label="This week" k="week" sort={sort} />
-              <SortHeader label="Contacts" k="total" sort={sort} />
-              <SortHeader label="Confirmed" k="confirmed" sort={sort} />
-              <SortHeader label="Conversion" k="conversion" sort={sort} />
-            </tr>
-          </thead>
-          <tbody>
-            {sort.sorted.map((r, i) => (
-              <tr key={r.id}>
-                <td>
-                  <span className="analytics-rank">{i + 1}</span>
-                  <span className="analytics-name analytics-name--strong">{r.label}</span>
-                </td>
-                <td className="analytics-role">{r.role}</td>
-                <td className="num">{r.assigned}</td>
-                <td className="num">{r.today}</td>
-                <td className="num">{r.week}</td>
-                <td className="num analytics-strong">{r.total}</td>
-                <td className="num">{r.confirmed}</td>
-                <td className="num">{r.total > 0 ? `${r.conversion}%` : "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <PanelCard
+      className="analytics-section"
+      tone="dark"
+      icon={<Trophy className="size-5" fill="currentColor" strokeWidth={2} />}
+      title="Team performance"
+      sub={"All active users. Conversion is confirmed ÷ total contacts logged by that person."}
+      bodyClassName="p-4"
+    >
+      <div className="analytics-table-wrap analytics-team-compact">
+        <div className="analytics-team-toggle" role="group" aria-label="Rank team by">
+          <button type="button" aria-pressed={sort.sortKey === "confirmed"} onClick={() => sort.setKey("confirmed")}>
+            By Confirmed
+          </button>
+          <button type="button" aria-pressed={sort.sortKey !== "confirmed"} onClick={() => sort.setKey("total")}>
+            By Contact
+          </button>
+        </div>
+        {(() => {
+          const byConfirmed = sort.sortKey === "confirmed";
+          const valueOf = (r) => (byConfirmed ? r.confirmed : r.total);
+          const max = Math.max(...sort.sorted.map(valueOf), 1);
+          return (
+            <ol className="analytics-team-list">
+              {sort.sorted.map((r, i) => (
+                <li key={r.id}>
+                  <span className={`analytics-team-rank${i === 0 ? " is-first" : ""}`}>{i + 1}</span>
+                  <span className="analytics-team-main">
+                    <span className="analytics-team-name">{r.label}</span>
+                    <span className="analytics-team-bar" aria-hidden="true">
+                      <span style={{ width: `${(valueOf(r) / max) * 100}%` }} />
+                    </span>
+                    <span className="analytics-team-sub">
+                      {r.total > 0 ? `${r.conversion}% confirmed` : "No contacts yet"}
+                    </span>
+                  </span>
+                  <span className="analytics-team-value">{valueOf(r)}</span>
+                </li>
+              ))}
+            </ol>
+          );
+        })()}
       </div>
 
       <div className="analytics-cards">
@@ -368,7 +367,7 @@ function TeamPerformanceSection({ members }) {
           />
         ) : null}
       </Modal>
-    </div>
+    </PanelCard>
   );
 }
 
@@ -418,8 +417,8 @@ export function AnalyticsPage() {
       {!loading && (
         <>
           <BestDaysSection days={bestDays} />
-          <CollegeResponsivenessSection colleges={colleges} />
           <TeamPerformanceSection members={members} />
+          <CollegeResponsivenessSection colleges={colleges} />
         </>
       )}
     </div>

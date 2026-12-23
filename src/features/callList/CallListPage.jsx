@@ -213,7 +213,7 @@ export function CallListPage() {
         <div>
           <h1 className="page-title">Call list</h1>
           <p className="page-sub">
-            {formatDateOnly(today)} {"\u2022"} <span className="font-semibold text-[#1D4ED8]">{filtered.length} to call</span>
+            {formatDateOnly(today)} {"\u2022"} {filtered.length} to call
             {filtered.length > SHOW_LIMIT ? ` \u2022 showing the top ${SHOW_LIMIT}` : ""}
             {filtersOn && filtered.length !== ranked.length ? ` \u2022 of ${ranked.length}` : ""}
           </p>
@@ -315,7 +315,7 @@ export function CallListPage() {
                   ) : (
                     <span>No phone</span>
                   )}
-                  <span className={d.last_contact_date ? "font-semibold text-[#0F9D58]" : "font-semibold text-[#1D4ED8]"}>
+                  <span className={d.last_contact_date ? "" : "font-semibold text-[#1D4ED8]"}>
                     {d.last_contact_date ? `Last reached ${formatDateOnly(d.last_contact_date)}` : "Never reached"}
                   </span>
                 </div>
