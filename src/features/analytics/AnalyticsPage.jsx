@@ -8,6 +8,7 @@ import { useDebouncedCallback } from "../../hooks/useDebouncedCallback";
 import { Modal } from "../../components/ui/Modal";
 import { PanelCard } from "../dashboard/PanelCard";
 import { BarChart3, Trophy, TrendingUp } from "lucide-react";
+import AnalyticsDeep from "./AnalyticsDeep.jsx";
 import "./AnalyticsPage.css";
 import { LogoLoader } from "../../components/ui/LogoLoader";
 
@@ -147,6 +148,7 @@ function BestDaysSection({ days }) {
 }
 
 function CollegeResponsivenessSection({ colleges }) {
+  const totalConfirmed = (colleges || []).reduce((acc, c) => acc + Number(c.confirmed), 0);
   const rows = useMemo(
     () =>
       (colleges || []).map((c) => {
@@ -162,12 +164,44 @@ function CollegeResponsivenessSection({ colleges }) {
           reached: pct(ever, total),
           week,
           confirmed,
-          sort: { total, ever, reached: pct(ever, total), week, confirmed },
+          confirmRate: pct(confirmed, total),
+          yieldPct: pct(confirmed, ever),
+          share: pct(confirmed, totalConfirmed),
+          sort: {
+            total,
+            ever,
+            reached: pct(ever, total),
+            week,
+            confirmed,
+            confirmRate: pct(confirmed, total),
+            yieldPct: pct(confirmed, ever),
+            share: pct(confirmed, totalConfirmed),
+          },
         };
       }),
-    [colleges]
+    [colleges, totalConfirmed]
   );
   const sort = useSort(rows, "reached");
+
+  // Totals footer and a one-line takeaway (colleges with at least 5 reached delegates only, so one contact can't decide it).
+  const totals = useMemo(() => {
+    const sum = (k) => rows.reduce((acc, r) => acc + Number(r[k]), 0);
+    const total = sum("total");
+    const ever = sum("ever");
+    const confirmed = sum("confirmed");
+    return {
+      total,
+      ever,
+      week: sum("week"),
+      confirmed,
+      reached: pct(ever, total),
+      confirmRate: pct(confirmed, total),
+      yieldPct: pct(confirmed, ever),
+    };
+  }, [rows]);
+  const eligible = rows.filter((r) => r.ever >= 5);
+  const bestYield = eligible.length ? [...eligible].sort((a, b) => b.yieldPct - a.yieldPct)[0] : null;
+  const weakestYield = eligible.length ? [...eligible].sort((a, b) => a.yieldPct - b.yieldPct)[0] : null;
   const [openLabel, setOpenLabel] = useState(null);
   const openRow = sort.sorted.find((r) => r.label === openLabel) || null;
 
@@ -191,6 +225,9 @@ function CollegeResponsivenessSection({ colleges }) {
               <SortHeader label="Reached %" k="reached" sort={sort} />
               <SortHeader label="This week" k="week" sort={sort} />
               <SortHeader label="Confirmed" k="confirmed" sort={sort} />
+              <SortHeader label="Confirm rate" k="confirmRate" sort={sort} />
+              <SortHeader label="Yield" k="yieldPct" sort={sort} />
+              <SortHeader label="Share of confirmed" k="share" sort={sort} />
             </tr>
           </thead>
           <tbody>
@@ -210,16 +247,37 @@ function CollegeResponsivenessSection({ colleges }) {
                 </td>
                 <td className="num">{r.week}</td>
                 <td className="num">{r.confirmed}</td>
+                <td className="num">{r.confirmRate}%</td>
+                <td className="num">{r.yieldPct}%</td>
+                <td className="num">{r.share}%</td>
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <tr className="analytics-totals">
+              <td>Totals</td>
+              <td className="num">{totals.total}</td>
+              <td className="num">{totals.ever}</td>
+              <td className="num">{totals.reached}%</td>
+              <td className="num">{totals.week}</td>
+              <td className="num">{totals.confirmed}</td>
+              <td className="num">{totals.confirmRate}%</td>
+              <td className="num">{totals.yieldPct}%</td>
+              <td className="num">100%</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
+      {bestYield && weakestYield ? (
+        <p className="analytics-takeaway">
+          {bestYield.label} turns {bestYield.yieldPct}% of reached delegates into confirmations; {weakestYield.label} turns {weakestYield.yieldPct}%. Put the next follow-up effort into {weakestYield.label}.
+        </p>
+      ) : null}
 
       <div className="analytics-cards">
         <MobileSort
           sort={sort}
-          options={[["reached", "Reached %"], ["total", "Delegates"], ["ever", "Ever reached"], ["week", "This week"], ["confirmed", "Confirmed"]]}
+          options={[["reached", "Reached %"], ["total", "Delegates"], ["ever", "Ever reached"], ["week", "This week"], ["confirmed", "Confirmed"], ["confirmRate", "Confirm rate"], ["yieldPct", "Yield"], ["share", "Share of confirmed"]]}
         />
         {sort.sorted.map((r) => (
           <button key={r.label} type="button" className="analytics-card" onClick={() => setOpenLabel(r.label)}>
@@ -245,6 +303,9 @@ function CollegeResponsivenessSection({ colleges }) {
               ["Reached %", `${openRow.reached}%`],
               ["Contacted this week", openRow.week],
               ["Confirmed", openRow.confirmed],
+              ["Confirm rate", `${openRow.confirmRate}%`],
+              ["Yield (confirmed of reached)", `${openRow.yieldPct}%`],
+              ["Share of all confirmed", `${openRow.share}%`],
             ]}
           />
         ) : null}
@@ -418,7 +479,10 @@ export function AnalyticsPage() {
         <>
           <BestDaysSection days={bestDays} />
           <CollegeResponsivenessSection colleges={colleges} />
-          <TeamPerformanceSection members={members} />
+          <div className="analytics-span-full">
+            <TeamPerformanceSection members={members} />
+          </div>
+          <AnalyticsDeep />
         </>
       )}
     </div>
