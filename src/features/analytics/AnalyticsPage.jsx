@@ -417,8 +417,8 @@ export function AnalyticsPage() {
       {!loading && (
         <>
           <BestDaysSection days={bestDays} />
-          <TeamPerformanceSection members={members} />
           <CollegeResponsivenessSection colleges={colleges} />
+          <TeamPerformanceSection members={members} />
         </>
       )}
     </div>
