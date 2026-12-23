@@ -1,13 +1,11 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, CalendarDays, CircleCheck, GraduationCap, PhoneCall, RefreshCw, Trophy, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { api } from "../../services/api.js";
 import { useRealtime } from "../../hooks/useRealtime";
 import { useDebouncedCallback } from "../../hooks/useDebouncedCallback";
 import { Modal } from "../../components/ui/Modal";
-import { PanelCard } from "../dashboard/PanelCard";
 import "./AnalyticsPage.css";
 import { LogoLoader } from "../../components/ui/LogoLoader";
 
@@ -31,11 +29,6 @@ async function fetchTeamPerformance() {
 }
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-// null, undefined and non-numeric values count as 0
-const num = (v) => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
-};
 const pct = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
 // Sorting for the analytics tables. Clicking a header sorts by it; clicking again flips the direction.
@@ -47,7 +40,7 @@ function useSort(rows, defaultKey, defaultDir = "desc") {
     list.sort((a, b) => {
       const av = a.sort?.[sortKey] ?? 0;
       const bv = b.sort?.[sortKey] ?? 0;
-      if (av === bv) return String(a.label).localeCompare(String(b.label));
+      if (av === bv) return a.label.localeCompare(b.label);
       return sortDir === "asc" ? av - bv : bv - av;
     });
     return list;
@@ -70,28 +63,13 @@ function useSort(rows, defaultKey, defaultDir = "desc") {
   return { sorted, sortKey, sortDir, toggle, setKey, flip };
 }
 
-const TH = "sticky top-0 z-[2] whitespace-nowrap border-b border-[#e6e4df] bg-[#F6F5F2] px-3 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#5b6069]";
-const TD = "border-b border-[#eeece8] px-3 py-2.5 align-middle";
-const TD_NUM = `${TD} text-right tabular-nums`;
-
 function SortHeader({ label, k, sort, align = "right" }) {
   const active = sort.sortKey === k;
   return (
-    <th
-      className={`${TH} ${align === "right" ? "text-right" : "text-left"}`}
-      aria-sort={active ? (sort.sortDir === "asc" ? "ascending" : "descending") : "none"}
-    >
-      <button
-        type="button"
-        onClick={() => sort.toggle(k)}
-        className={`inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-[inherit] uppercase tracking-[inherit] transition-colors hover:text-[#111318] ${
-          align === "right" ? "flex-row-reverse" : ""
-        } ${active ? "text-[#111318]" : "text-inherit"}`}
-      >
+    <th className={`analytics-th analytics-th--${align}`} aria-sort={active ? (sort.sortDir === "asc" ? "ascending" : "descending") : "none"}>
+      <button type="button" className="analytics-th-btn" onClick={() => sort.toggle(k)}>
         {label}
-        <span aria-hidden="true" className="w-[0.8em] text-[8px]">
-          {active ? (sort.sortDir === "asc" ? "\u25B2" : "\u25BC") : ""}
-        </span>
+        <span className="analytics-th-arrow" aria-hidden="true">{active ? (sort.sortDir === "asc" ? "▲" : "▼") : ""}</span>
       </button>
     </th>
   );
@@ -100,24 +78,19 @@ function SortHeader({ label, k, sort, align = "right" }) {
 // Phones: a sort dropdown replaces the clickable table headings
 function MobileSort({ sort, options }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <select
-        aria-label="Sort by"
-        value={sort.sortKey}
-        onChange={(e) => sort.setKey(e.target.value)}
-        className="min-w-0 flex-1 rounded-xl border border-[#dcdad5] bg-white px-3 py-2 text-[13px] text-[#111318] focus:border-[#2a2d33] focus:outline-none"
-      >
+    <div className="analytics-sortbar">
+      <select aria-label="Sort by" value={sort.sortKey} onChange={(e) => sort.setKey(e.target.value)}>
         {options.map(([key, label]) => (
           <option key={key} value={key}>Sort: {label}</option>
         ))}
       </select>
       <button
         type="button"
+        className="analytics-sortbar-dir"
         aria-label={sort.sortDir === "asc" ? "Ascending, tap for descending" : "Descending, tap for ascending"}
         onClick={sort.flip}
-        className="grid size-9 cursor-pointer place-items-center rounded-xl border-0 bg-[#15171b] text-[10px] text-white"
       >
-        {sort.sortDir === "asc" ? "\u25B2" : "\u25BC"}
+        {sort.sortDir === "asc" ? "▲" : "▼"}
       </button>
     </div>
   );
@@ -126,98 +99,56 @@ function MobileSort({ sort, options }) {
 // The full set of figures shown in the sheet when a card is tapped
 function DetailList({ rows }) {
   return (
-    <dl className="m-0 flex flex-col">
+    <dl className="analytics-detail">
       {rows.map(([label, value]) => (
-        <div key={label} className="flex items-center justify-between gap-4 border-b border-[#eeece8] py-2.5 last:border-b-0">
-          <dt className="text-[13px] text-[#5b6069]">{label}</dt>
-          <dd className="m-0 text-[14px] font-semibold tabular-nums text-[#111318]">{value}</dd>
+        <div key={label} className="analytics-detail-row">
+          <dt>{label}</dt>
+          <dd>{value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-function Meter({ value, color = "#2a2d33" }) {
-  const width = Math.min(Math.max(num(value), 0), 100);
-  return (
-    <span className="block h-1.5 w-24 overflow-hidden rounded-full bg-[#e9e7e2]">
-      <span className="analytics-meter-fill block h-full rounded-full" style={{ width: `${width}%`, background: color }} />
-    </span>
-  );
-}
-
 function BestDaysSection({ days }) {
   if (!days?.length) return null;
-  const max = Math.max(...days.map((d) => num(d.total_contacts)), 1);
-  const todayIdx = new Date().getDay();
-  const best = days.reduce((a, b) => (num(b.total_contacts) > num(a?.total_contacts) ? b : a), null);
+  const max = Math.max(...days.map((d) => Number(d.total_contacts)), 1);
 
   return (
-    <PanelCard
-      tone="dark"
-      icon={<CalendarDays className="size-[18px]" />}
-      title="Best contact days"
-      sub="Contacts logged per day of the week, all time"
-      aside={
-        best && num(best.total_contacts) > 0 ? (
-          <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10.5px] font-semibold text-white ring-1 ring-white/15">
-            Best: {DAY_NAMES[num(best.day_num)] || "\u2014"}
-          </span>
-        ) : null
-      }
-      bodyClassName="px-4 pb-4 pt-4 md:px-5"
-    >
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#5b6069]">
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#2a2d33]" aria-hidden="true" />Contacts</span>
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#0F9D58]" aria-hidden="true" />Confirmed</span>
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#1D4ED8]" aria-hidden="true" />Today</span>
+    <div className="analytics-section card">
+      <div>
+        <h3 className="analytics-section-title">Best contact days</h3>
+        <p className="analytics-section-sub">Contacts logged per day of the week, all time</p>
       </div>
-      <div className="grid grid-cols-7 gap-1.5 md:gap-3">
+      <div className="analytics-days">
         {DAY_NAMES.map((name, i) => {
-          const d = days.find((x) => num(x.day_num) === i);
-          const total = d ? num(d.total_contacts) : 0;
-          const confirmed = d ? num(d.confirmed_count) : 0;
+          const d = days.find((x) => Number(x.day_num) === i);
+          const total = d ? Number(d.total_contacts) : 0;
+          const confirmed = d ? Number(d.confirmed_count) : 0;
           const height = total > 0 ? Math.max((total / max) * 100, 4) : 0;
-          const confirmedShare = total > 0 ? Math.min((confirmed / total) * 100, 100) : 0;
-          const isToday = i === todayIdx;
           return (
-            <div key={name} className="flex min-w-0 flex-col items-center gap-1.5" title={`${total} contacts, ${confirmed} confirmed`}>
-              <span className="text-[12px] font-bold tabular-nums text-[#111318]">{total}</span>
-              <div className="flex h-36 w-full items-end justify-center border-b border-[#dcdad5] md:h-44">
+            <div key={name} className="analytics-day-col" title={`${total} contacts, ${confirmed} confirmed`}>
+              <div className="analytics-day-count">{total}</div>
+              <div className="analytics-day-track">
                 <div
-                  className="analytics-day-bar relative flex w-[min(40px,70%)] flex-col justify-end overflow-hidden rounded-t-md"
-                  style={{ height: `${height}%`, background: isToday ? "#1D4ED8" : "linear-gradient(180deg,#3a3d44 0%,#1b1d22 100%)" }}
+                  className="analytics-day-bar"
+                  style={{
+                    height: `${height}%`,
+                    background: "linear-gradient(180deg,#7fb0f5 0%,#3b82f6 100%)",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "flex-end",
+                  }}
                 >
-                  <span className="block w-full bg-[#0F9D58]" style={{ height: `${confirmedShare}%` }} />
+                  <span style={{ display: "block", width: "100%", background: "#0F9D58", height: `${total > 0 ? (confirmed / total) * 100 : 0}%` }} />
                 </div>
               </div>
-              <span className={`text-[11.5px] font-semibold ${isToday ? "text-[#1D4ED8]" : "text-[#5b6069]"}`}>{name}</span>
-              <span className="text-[10.5px] font-medium tabular-nums text-[#0F9D58]">{confirmed}</span>
+              <div className="analytics-day-label">{name}</div>
             </div>
           );
         })}
       </div>
-    </PanelCard>
-  );
-}
-
-function MobileCard({ onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full cursor-pointer flex-col gap-1.5 rounded-xl border border-[#e6e4df] bg-white px-3.5 py-3 text-left text-inherit shadow-[0_1px_2px_rgba(17,24,39,0.04)] active:bg-[#F6F5F2]"
-    >
-      {children}
-    </button>
-  );
-}
-
-function CodeChip({ children }) {
-  return (
-    <span className="mr-2 inline-block rounded-md bg-[#15171b] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-white">
-      {children}
-    </span>
+    </div>
   );
 }
 
@@ -225,10 +156,10 @@ function CollegeResponsivenessSection({ colleges }) {
   const rows = useMemo(
     () =>
       (colleges || []).map((c) => {
-        const total = num(c.total_delegates);
-        const ever = num(c.ever_contacted);
-        const week = num(c.contacted_this_week);
-        const confirmed = num(c.confirmed);
+        const total = Number(c.total_delegates);
+        const ever = Number(c.ever_contacted);
+        const week = Number(c.contacted_this_week);
+        const confirmed = Number(c.confirmed);
         return {
           label: c.code,
           name: c.name,
@@ -248,18 +179,16 @@ function CollegeResponsivenessSection({ colleges }) {
 
   if (!colleges?.length) return null;
   return (
-    <PanelCard
-      tone="dark"
-      icon={<GraduationCap className="size-[18px]" />}
-      title="College responsiveness"
-      sub="Share of each college's delegates reached at least once. Click a heading to sort."
-      bodyClassName="p-0"
-    >
-      <div className="hidden max-h-[420px] overflow-auto md:block">
-        <table className="w-full min-w-[640px] border-separate border-spacing-0 text-[13px] text-[#2a2d33]">
+    <div className="analytics-section card">
+      <div>
+        <h3 className="analytics-section-title">College responsiveness</h3>
+        <p className="analytics-section-sub">Share of each college&apos;s delegates reached at least once. Click a heading to sort.</p>
+      </div>
+      <div className="analytics-table-wrap">
+        <table className="analytics-table">
           <thead>
             <tr>
-              <th className={`${TH} text-left`}>College</th>
+              <th className="analytics-th analytics-th--left">College</th>
               <SortHeader label="Delegates" k="total" sort={sort} />
               <SortHeader label="Ever reached" k="ever" sort={sort} />
               <SortHeader label="Reached %" k="reached" sort={sort} />
@@ -269,48 +198,48 @@ function CollegeResponsivenessSection({ colleges }) {
           </thead>
           <tbody>
             {sort.sorted.map((r) => (
-              <tr key={r.label} className="transition-colors hover:bg-[#F6F5F2]">
-                <td className={TD}>
-                  <CodeChip>{r.label}</CodeChip>
-                  <span className="text-[#111318]">{r.name}</span>
+              <tr key={r.label}>
+                <td>
+                  <span className="analytics-code">{r.label}</span>
+                  <span className="analytics-name">{r.name}</span>
                 </td>
-                <td className={TD_NUM}>{r.total}</td>
-                <td className={TD_NUM}>{r.ever}</td>
-                <td className={TD_NUM}>
-                  <div className="flex items-center justify-end gap-2.5">
-                    <Meter value={r.reached} />
-                    <span className="w-10 font-semibold text-[#111318]">{r.reached}%</span>
+                <td className="num">{r.total}</td>
+                <td className="num">{r.ever}</td>
+                <td className="num">
+                  <div className="analytics-meter">
+                    <span className="analytics-meter-track"><span className="analytics-meter-fill" style={{ width: `${r.reached}%`, background: "#0F9D58" }} /></span>
+                    <span>{r.reached}%</span>
                   </div>
                 </td>
-                <td className={`${TD_NUM} text-[#1D4ED8]`}>{r.week}</td>
-                <td className={`${TD_NUM} font-semibold text-[#0F9D58]`}>{r.confirmed}</td>
+                <td className="num">{r.week}</td>
+                <td className="num">{r.confirmed}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="flex flex-col gap-2 p-3 md:hidden">
+      <div className="analytics-cards">
         <MobileSort
           sort={sort}
           options={[["reached", "Reached %"], ["total", "Delegates"], ["ever", "Ever reached"], ["week", "This week"], ["confirmed", "Confirmed"]]}
         />
         {sort.sorted.map((r) => (
-          <MobileCard key={r.label} onClick={() => setOpenLabel(r.label)}>
-            <span className="flex items-center justify-between gap-2">
-              <CodeChip>{r.label}</CodeChip>
-              <span className="text-[17px] font-bold tabular-nums text-[#111318]">{r.reached}%</span>
+          <button key={r.label} type="button" className="analytics-card" onClick={() => setOpenLabel(r.label)}>
+            <span className="analytics-card-top">
+              <span className="analytics-code">{r.label}</span>
+              <span className="analytics-card-value">{r.reached}%</span>
             </span>
-            <span className="text-[13px] text-[#111318]">{r.name}</span>
-            <span className="block h-1.5 w-full overflow-hidden rounded-full bg-[#e9e7e2]">
-              <span className="block h-full rounded-full bg-[#2a2d33]" style={{ width: `${r.reached}%` }} />
+            <span className="analytics-card-name">{r.name}</span>
+            <span className="analytics-meter-track analytics-card-meter">
+              <span className="analytics-meter-fill" style={{ width: `${r.reached}%`, background: "#0F9D58" }} />
             </span>
-            <span className="text-[11px] tabular-nums text-[#5b6069]">{r.ever} of {r.total} delegates reached {"\u00B7"} tap for more</span>
-          </MobileCard>
+            <span className="analytics-card-foot">{r.ever} of {r.total} delegates reached · tap for more</span>
+          </button>
         ))}
       </div>
 
-      <Modal open={Boolean(openRow)} onClose={() => setOpenLabel(null)} title={openRow ? `${openRow.label} \u00B7 ${openRow.name}` : ""}>
+      <Modal open={Boolean(openRow)} onClose={() => setOpenLabel(null)} title={openRow ? `${openRow.label} · ${openRow.name}` : ""}>
         {openRow ? (
           <DetailList
             rows={[
@@ -323,19 +252,7 @@ function CollegeResponsivenessSection({ colleges }) {
           />
         ) : null}
       </Modal>
-    </PanelCard>
-  );
-}
-
-function Rank({ n }) {
-  return (
-    <span
-      className={`mr-2.5 inline-grid size-6 place-items-center rounded-full text-[10.5px] font-bold tabular-nums ${
-        n === 1 ? "bg-[#15171b] text-white" : "bg-[#eceae5] text-[#2a2d33]"
-      }`}
-    >
-      {n}
-    </span>
+    </div>
   );
 }
 
@@ -343,22 +260,26 @@ function TeamPerformanceSection({ members }) {
   const rows = useMemo(
     () =>
       (members || []).map((m) => {
-        const total = num(m.total_contacts);
-        const confirmed = num(m.confirmed_count);
-        const assigned = num(m.assigned_delegates);
-        const today = num(m.contacts_today);
-        const week = num(m.contacts_this_week);
+        const total = Number(m.total_contacts);
+        const confirmed = Number(m.confirmed_count);
         return {
           label: m.name,
           id: m.id,
-          role: String(m.role ?? "").replace("_", " "),
-          assigned,
-          today,
-          week,
+          role: String(m.role).replace("_", " "),
+          assigned: Number(m.assigned_delegates),
+          today: Number(m.contacts_today),
+          week: Number(m.contacts_this_week),
           total,
           confirmed,
           conversion: pct(confirmed, total),
-          sort: { assigned, today, week, total, confirmed, conversion: pct(confirmed, total) },
+          sort: {
+            assigned: Number(m.assigned_delegates),
+            today: Number(m.contacts_today),
+            week: Number(m.contacts_this_week),
+            total,
+            confirmed,
+            conversion: pct(confirmed, total),
+          },
         };
       }),
     [members]
@@ -369,19 +290,19 @@ function TeamPerformanceSection({ members }) {
 
   if (!members?.length) return null;
   return (
-    <PanelCard
-      tone="dark"
-      icon={<Users className="size-[18px]" />}
-      title="Team performance"
-      sub={"All active users. Conversion is confirmed \u00F7 total contacts logged by that person."}
-      bodyClassName="p-0"
-    >
-      <div className="hidden max-h-[560px] overflow-auto md:block">
-        <table className="w-full min-w-[640px] border-separate border-spacing-0 text-[13px] text-[#2a2d33]">
+    <div className="analytics-section card">
+      <div>
+        <h3 className="analytics-section-title">Team performance</h3>
+        <p className="analytics-section-sub">
+          All active users. Conversion is confirmed ÷ total contacts logged by that person.
+        </p>
+      </div>
+      <div className="analytics-table-wrap analytics-table-wrap--tall">
+        <table className="analytics-table">
           <thead>
             <tr>
-              <th className={`${TH} text-left`}>Name</th>
-              <th className={`${TH} text-left`}>Role</th>
+              <th className="analytics-th analytics-th--left">Name</th>
+              <th className="analytics-th analytics-th--left">Role</th>
               <SortHeader label="Assigned" k="assigned" sort={sort} />
               <SortHeader label="Today" k="today" sort={sort} />
               <SortHeader label="This week" k="week" sort={sort} />
@@ -392,56 +313,43 @@ function TeamPerformanceSection({ members }) {
           </thead>
           <tbody>
             {sort.sorted.map((r, i) => (
-              <tr key={r.id} className="transition-colors hover:bg-[#F6F5F2]">
-                <td className={TD}>
-                  <span className="flex items-center">
-                    <Rank n={i + 1} />
-                    <span className="font-semibold text-[#111318]">{r.label}</span>
-                  </span>
+              <tr key={r.id}>
+                <td>
+                  <span className="analytics-rank">{i + 1}</span>
+                  <span className="analytics-name analytics-name--strong">{r.label}</span>
                 </td>
-                <td className={`${TD} capitalize text-[#5b6069]`}>{r.role}</td>
-                <td className={TD_NUM}>{r.assigned}</td>
-                <td className={TD_NUM}>
-                  {r.today > 0 ? (
-                    <span className="inline-flex min-w-7 justify-center rounded-full bg-[#1D4ED8]/10 px-2 py-0.5 font-semibold text-[#1D4ED8]">{r.today}</span>
-                  ) : (
-                    <span className="text-[#64748B]">0</span>
-                  )}
-                </td>
-                <td className={TD_NUM}>{r.week}</td>
-                <td className={`${TD_NUM} font-bold text-[#111318]`}>{r.total}</td>
-                <td className={`${TD_NUM} font-semibold text-[#0F9D58]`}>{r.confirmed}</td>
-                <td className={TD_NUM}>
-                  <div className="flex items-center justify-end gap-2.5">
-                    <Meter value={r.conversion} color="#0F9D58" />
-                    <span className="w-10 font-semibold text-[#111318]">{r.total > 0 ? `${r.conversion}%` : "0.0%"}</span>
-                  </div>
-                </td>
+                <td className="analytics-role">{r.role}</td>
+                <td className="num">{r.assigned}</td>
+                <td className="num">{r.today}</td>
+                <td className="num">{r.week}</td>
+                <td className="num analytics-strong">{r.total}</td>
+                <td className="num">{r.confirmed}</td>
+                <td className="num">{r.total > 0 ? `${r.conversion}%` : "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="flex flex-col gap-2 p-3 md:hidden">
+      <div className="analytics-cards">
         <MobileSort
           sort={sort}
           options={[["total", "Contacts"], ["confirmed", "Confirmed"], ["conversion", "Conversion"], ["today", "Today"], ["week", "This week"], ["assigned", "Assigned"]]}
         />
         {sort.sorted.map((r, i) => (
-          <MobileCard key={r.id} onClick={() => setOpenId(r.id)}>
-            <span className="flex items-center justify-between gap-2">
-              <span className="flex min-w-0 items-center">
-                <Rank n={i + 1} />
-                <span className="truncate font-semibold text-[#111318]">{r.label}</span>
+          <button key={r.id} type="button" className="analytics-card" onClick={() => setOpenId(r.id)}>
+            <span className="analytics-card-top">
+              <span className="analytics-card-who">
+                <span className="analytics-rank">{i + 1}</span>
+                <span className="analytics-name analytics-name--strong">{r.label}</span>
               </span>
-              <span className="text-[17px] font-bold tabular-nums text-[#111318]">{r.total}</span>
+              <span className="analytics-card-value">{r.total}</span>
             </span>
-            <span className="text-[12px] capitalize text-[#5b6069]">{r.role}</span>
-            <span className="text-[11px] tabular-nums text-[#5b6069]">
-              <span className="font-semibold text-[#0F9D58]">{r.confirmed} confirmed</span> {"\u00B7"} {r.total > 0 ? `${r.conversion}%` : "0.0%"} conversion {"\u00B7"} tap for more
+            <span className="analytics-card-name analytics-role">{r.role}</span>
+            <span className="analytics-card-foot">
+              {r.confirmed} confirmed · {r.total > 0 ? `${r.conversion}%` : "—"} conversion · tap for more
             </span>
-          </MobileCard>
+          </button>
         ))}
       </div>
 
@@ -449,18 +357,18 @@ function TeamPerformanceSection({ members }) {
         {openRow ? (
           <DetailList
             rows={[
-              ["Role", <span key="r" className="capitalize">{openRow.role}</span>],
+              ["Role", <span key="r" className="analytics-role">{openRow.role}</span>],
               ["Assigned delegates", openRow.assigned],
               ["Contacts today", openRow.today],
               ["Contacts this week", openRow.week],
               ["Total contacts", openRow.total],
               ["Confirmed", openRow.confirmed],
-              ["Conversion", openRow.total > 0 ? `${openRow.conversion}%` : "0.0%"],
+              ["Conversion", openRow.total > 0 ? `${openRow.conversion}%` : "—"],
             ]}
           />
         ) : null}
       </Modal>
-    </PanelCard>
+    </div>
   );
 }
 
@@ -480,16 +388,15 @@ export function AnalyticsPage() {
         fetchCollegeResponsiveness(),
         fetchTeamPerformance(),
       ]);
-      return { bestDays: bd?.days || [], colleges: cr?.colleges || [], members: tp?.members || [] };
+      return { bestDays: bd.days || [], colleges: cr.colleges || [], members: tp.members || [] };
     },
   });
 
-  const refresh = useCallback(
-    () => queryClient.invalidateQueries({ queryKey: ANALYTICS_KEY }),
-    [queryClient]
-  );
   // Background refresh when anything changes: the charts keep their current numbers until new ones arrive
-  const refreshSoon = useDebouncedCallback(refresh, 2000);
+  const refreshSoon = useDebouncedCallback(
+    () => queryClient.invalidateQueries({ queryKey: ANALYTICS_KEY }),
+    2000
+  );
   useRealtime(["register_updated", "delegate_status_updated", "delegate_status_bulk_updated"], refreshSoon);
 
   const bestDays = data?.bestDays ?? [];
@@ -500,27 +407,19 @@ export function AnalyticsPage() {
 
   if (user?.role !== "admin") return <Navigate to="/register" replace />;
 
+  // Summary figures, each with its denominator stated
   return (
-    <div className="analytics-page flex flex-col gap-4">
-      <div className="col-span-full">
-        <h1 className="page-title">Analytics</h1>
-        <p className="page-sub">Campaign performance · Pontifex 2027 · Figures cover all logged contacts unless stated</p>
-      </div>
+    <div className="analytics-page">
+      <p className="page-sub" style={{ gridColumn: "1 / -1" }}>Campaign performance · Pontifex 2027 · Figures cover all logged contacts unless stated</p>
 
       {error ? <p className="login-error">{error}</p> : null}
       {loading ? <LogoLoader size={44} /> : null}
 
       {!loading && (
         <>
-          <div className="min-w-0">
-            <BestDaysSection days={bestDays} />
-          </div>
-          <div className="min-w-0">
-            <TeamPerformanceSection members={members} />
-          </div>
-          <div className="col-span-full min-w-0">
-            <CollegeResponsivenessSection colleges={colleges} />
-          </div>
+          <BestDaysSection days={bestDays} />
+          <CollegeResponsivenessSection colleges={colleges} />
+          <TeamPerformanceSection members={members} />
         </>
       )}
     </div>
