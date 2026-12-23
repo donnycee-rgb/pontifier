@@ -289,7 +289,7 @@ function TeamPerformanceSection({ members }) {
   return (
     <PanelCard
       className="analytics-section"
-      tone="dark"
+      tone="light"
       icon={<Trophy className="size-5" fill="currentColor" strokeWidth={2} />}
       title="Team performance"
       sub={"All active users. Conversion is confirmed ÷ total contacts logged by that person."}
@@ -312,7 +312,7 @@ function TeamPerformanceSection({ members }) {
             <ol className="analytics-team-list">
               {sort.sorted.map((r, i) => (
                 <li key={r.id}>
-                  <span className={`analytics-team-rank${i === 0 ? " is-first" : ""}`}>{i + 1}</span>
+                  <span className="analytics-rank">{i + 1}</span>
                   <span className="analytics-team-main">
                     <span className="analytics-team-name">{r.label}</span>
                     <span className="analytics-team-bar" aria-hidden="true">

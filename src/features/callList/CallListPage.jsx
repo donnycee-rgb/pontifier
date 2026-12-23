@@ -285,7 +285,9 @@ export function CallListPage() {
       <div className="call-list grid grid-cols-1 gap-3 xl:grid-cols-2">
         {items.map(({ delegate: d, reasons }) => {
           // The recency label already says when they were last reached, so drop the duplicate reason
-          const extraReasons = reasons.filter((r) => !r.startsWith("Last reached"));
+          // The status pill and the "Last reached" line already say these, so don't repeat them as tags
+          const SHOWN_ELSEWHERE = ["Soft yes", "Cold", "Never contacted"];
+          const extraReasons = reasons.filter((r) => !r.startsWith("Last reached") && !SHOWN_ELSEWHERE.includes(r));
           return (
             <article
               key={d.id}
